@@ -33,5 +33,3 @@ cheapest_window:
       example: "2027-01-02T05:00:00+01:00"
       selector:
         text:
-  response:
-    optional: false
