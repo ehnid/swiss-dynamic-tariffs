@@ -219,7 +219,7 @@ process.stdout.write(JSON.stringify({
         [node, str(runner)],
         check=True,
         capture_output=True,
-        text=True,
+        encoding="utf-8",
     )
     data = json.loads(result.stdout)
 
