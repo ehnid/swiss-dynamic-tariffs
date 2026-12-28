@@ -60,6 +60,24 @@ async def test_config_flow_starts_without_a_selected_tariff(hass):
     assert provider_marker.default is vol.UNDEFINED
     assert isinstance(provider_selector, SelectSelector)
     assert provider_selector.config["mode"] == SelectSelectorMode.DROPDOWN
+    assert provider_selector.config["options"] == [
+        "bkw",
+        "ckw",
+        "groupe_e",
+        "aew_classic",
+        "aew_power",
+        "ail",
+        "ckw_business",
+        "ekz",
+        "ekz_einsiedeln",
+        "ega",
+        "energie_thun",
+        "ew_hoefe",
+        "ibb",
+        "primeo",
+        "primeo_avag",
+        "primeo_elag",
+    ]
 
 
 @pytest.mark.asyncio

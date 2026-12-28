@@ -43,6 +43,17 @@ from .providers.registry import (
 
 _LOGGER = logging.getLogger(__name__)
 
+_FEATURED_TARIFFS = ("bkw", "ckw", "groupe_e")
+
+
+def _tariff_choices() -> list[str]:
+    """Pin featured tariffs, then sort by utility and product separately."""
+    remaining = sorted(
+        (key for key in TARIFF_OPTIONS if key not in _FEATURED_TARIFFS),
+        key=lambda key: TARIFF_OPTIONS[key].title.casefold().split(" – ", 1),
+    )
+    return [*_FEATURED_TARIFFS, *remaining]
+
 
 class SwissDynamicTariffsConfigFlow(ConfigFlow, domain=DOMAIN):
     """Config flow."""
@@ -81,7 +92,7 @@ class SwissDynamicTariffsConfigFlow(ConfigFlow, domain=DOMAIN):
                 {
                     vol.Required(CONF_PROVIDER): SelectSelector(
                         SelectSelectorConfig(
-                            options=list(TARIFF_OPTIONS),
+                            options=_tariff_choices(),
                             mode=SelectSelectorMode.DROPDOWN,
                             translation_key="tariff",
                         )
