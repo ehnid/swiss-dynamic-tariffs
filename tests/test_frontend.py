@@ -268,7 +268,7 @@ process.stdout.write(JSON.stringify({
         },
         "dashboardLayout": {
             "viewType": "panel",
-            "cardType": "custom:swiss-dynamic-tariffs-panel-0-6-2",
+            "cardType": "custom:swiss-dynamic-tariffs-panel-0-6-3",
         },
         "textKeysMatch": True,
         "localizedLegend": {
