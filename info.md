@@ -52,7 +52,8 @@ A binary sensor reports complete coverage of tomorrow. The
 `swiss_dynamic_tariffs.cheapest_window` action finds a continuous low-price
 window of a specified duration within the available data.
 
-The integration creates a regular user-managed Home Assistant dashboard. It can
+During setup, choose whether to create a shared dashboard and show it in
+the sidebar. Price sensors and their history work either way. The dashboard can
 be reordered, renamed, hidden from the sidebar or deleted under
 **Settings → Dashboards**. A deleted dashboard is not recreated automatically.
 To restore or initially create it, open **Settings → Devices & services → Swiss

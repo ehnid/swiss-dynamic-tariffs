@@ -38,32 +38,13 @@ async def test_setup_registers_frontend_module(hass):
         hass,
         f"{FRONTEND_URL}?v={VERSION}",
     )
-    ensure_dashboard.assert_awaited_once_with(hass)
+    ensure_dashboard.assert_not_awaited()
 
 
 @pytest.mark.asyncio
-async def test_setup_survives_dashboard_creation_failure(hass):
-    """Test that a dashboard failure does not prevent sensor setup."""
-
-    hass.http = Mock(async_register_static_paths=AsyncMock())
-
-    with (
-        patch(
-            "custom_components.swiss_dynamic_tariffs.ha_frontend.add_extra_js_url",
-        ),
-        patch(
-            "custom_components.swiss_dynamic_tariffs.async_ensure_user_dashboard",
-            new=AsyncMock(side_effect=RuntimeError("Dashboard API unavailable")),
-        ),
-    ):
-        result = await swiss_dynamic_tariffs.async_setup(hass, {})
-
-    assert result is True
-
-
-@pytest.mark.asyncio
-async def test_setup_entry(hass):
-    """Test config entry setup."""
+@pytest.mark.parametrize("create_dashboard", [True, False, None])
+async def test_setup_entry(hass, create_dashboard):
+    """Respect opt-out and load sensors even if dashboard creation fails."""
 
     entry = Mock()
     entry.entry_id = "test"
@@ -72,8 +53,14 @@ async def test_setup_entry(hass):
     entry.data = {
         "provider": "bkw",
     }
+    if create_dashboard is not None:
+        entry.data["create_dashboard"] = create_dashboard
 
     with (
+        patch(
+            "custom_components.swiss_dynamic_tariffs.async_ensure_user_dashboard",
+            new=AsyncMock(side_effect=RuntimeError("Dashboard API unavailable")),
+        ) as ensure_dashboard,
         patch(
             "custom_components.swiss_dynamic_tariffs.providers.bkw.BKWProvider.async_get_tariffs",
             new=AsyncMock(return_value=[]),
@@ -91,6 +78,10 @@ async def test_setup_entry(hass):
         )
 
     assert result is True
+    if create_dashboard is False:
+        ensure_dashboard.assert_not_awaited()
+    else:
+        ensure_dashboard.assert_awaited_once_with(hass)
 
 
 @pytest.mark.asyncio

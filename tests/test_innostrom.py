@@ -113,7 +113,9 @@ async def test_failures(status: int, data: object, error: type[Exception]) -> No
 async def test_credentials_and_reauth(hass: HomeAssistant) -> None:
     flow = hass.config_entries.flow
     start = await flow.async_init(
-        DOMAIN, context={"source": "user"}, data={"provider": "ega"}
+        DOMAIN,
+        context={"source": "user"},
+        data={"provider": "ega", "create_dashboard": False},
     )
     assert start["step_id"] == "credentials"
     with patch.object(
@@ -126,6 +128,7 @@ async def test_credentials_and_reauth(hass: HomeAssistant) -> None:
         await hass.async_block_till_done()
         entry = result["result"]
         assert entry.data["tariff"] == "ega"
+        assert entry.data["create_dashboard"] is False
         assert entry.data["api_key"] == "example"
         coordinator = hass.data[DOMAIN][entry.entry_id]
         with (
@@ -147,4 +150,5 @@ async def test_credentials_and_reauth(hass: HomeAssistant) -> None:
         await hass.async_block_till_done()
         assert done["reason"] == "reauth_successful"
         assert entry.data["api_key"] == "replacement"
+        assert entry.data["create_dashboard"] is False
         assert entry.data["metering_code"] == "CH123"

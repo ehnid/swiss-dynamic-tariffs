@@ -33,8 +33,8 @@ def test_all_options_are_translated() -> None:
     root = Path(__file__).parents[1] / "custom_components" / "swiss_dynamic_tariffs"
     for file in (root / "translations").glob("*.json"):
         translation = json.loads(file.read_text(encoding="utf-8"))
-        assert (
-            translation["selector"]["tariff"]["options"].keys() == TARIFF_OPTIONS.keys()
+        assert translation["selector"]["tariff"]["options"].keys() == (
+            TARIFF_OPTIONS.keys() | {"featured", "other", "divider"}
         )
         assert translation["entity"]["binary_sensor"]["tomorrow_available"]["name"]
         assert translation["services"]["cheapest_window"]["name"]

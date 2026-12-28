@@ -173,12 +173,18 @@ stable, while users may rename entity IDs normally.
 
 ## Dashboard
 
-After the first tariff is configured, **Swiss Dynamic Tariffs** is created as a
-regular Home Assistant storage dashboard and added to the sidebar. It appears
+During setup, choose whether to create a shared **Swiss Dynamic Tariffs**
+dashboard and show it in the sidebar. This option is on by default. Turning
+it off leaves any existing dashboard unchanged. A new dashboard appears
 under **Settings → Dashboards**, where users can change its title, icon,
 visibility and order or delete it. Its stored layout uses a regular bundled
 card rather than depending on Lovelace strategy registration, and it contains
 one tariff frame for every configured forecast.
+
+Without a dashboard, open **Settings → Devices & services → Swiss Dynamic
+Tariffs → Entities** and select a current price sensor for its recorded
+history. Under **Developer tools → States**, inspect the **Tariff forecast**
+sensor's `prices` attribute for published intervals and prices.
 
 The integration creates this dashboard only once. If a user deletes it, the
 integration respects that decision and does not recreate it after a restart.

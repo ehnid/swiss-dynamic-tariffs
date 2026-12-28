@@ -129,6 +129,11 @@ dashboard layout.
 
 ## Dashboard ownership
 
+The setup form stores the sidebar dashboard choice per tariff. After the first
+successful refresh, opted-in entries and legacy entries without a preference
+share a lock while provisioning the same dashboard. Opting out does not remove
+an existing dashboard or exclude a tariff from the shared view.
+
 `dashboard.py` provisions one Lovelace storage dashboard through Home
 Assistant's active `DashboardsCollection`. Because the same collection backs
 the dashboard settings UI, the created item behaves like a user-created

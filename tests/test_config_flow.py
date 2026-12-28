@@ -39,7 +39,11 @@ async def test_config_flow_single_step(hass):
 
     assert result["type"] == "create_entry"
     assert result["title"] == "BKW – dynamische Einspeisevergütung"
-    assert result["data"] == {"provider": "bkw", "tariff": "feed_in"}
+    assert result["data"] == {
+        "provider": "bkw",
+        "tariff": "feed_in",
+        "create_dashboard": True,
+    }
 
 
 @pytest.mark.asyncio
@@ -60,6 +64,22 @@ async def test_config_flow_starts_without_a_selected_tariff(hass):
     assert provider_marker.default is vol.UNDEFINED
     assert isinstance(provider_selector, SelectSelector)
     assert provider_selector.config["mode"] == SelectSelectorMode.DROPDOWN
+    rows = provider_selector.serialize()["selector"]["select"]["options"]
+    assert [row["value"] for row in rows[:6]] == [
+        "featured",
+        "bkw",
+        "ckw",
+        "groupe_e",
+        "divider",
+        "other",
+    ]
+    assert [
+        row["value"] for row in rows if not row.get("disabled")
+    ] == provider_selector.config["options"]
+    for key in ("featured", "divider", "other"):
+        with pytest.raises(vol.Invalid):
+            provider_selector(key)
+    assert result["data_schema"]({"provider": "bkw"})["create_dashboard"] is True
     assert provider_selector.config["options"] == [
         "bkw",
         "ckw",
@@ -161,7 +181,11 @@ async def test_config_flow_tariff_options(
 
     assert result["type"] == "create_entry"
     assert result["title"] == title
-    assert result["data"] == {"provider": provider, "tariff": tariff}
+    assert result["data"] == {
+        "provider": provider,
+        "tariff": tariff,
+        "create_dashboard": True,
+    }
 
 
 @pytest.mark.asyncio

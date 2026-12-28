@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import logging
+from typing import Any
 
 import voluptuous as vol
 from homeassistant.config_entries import (
@@ -22,6 +23,7 @@ from homeassistant.helpers.selector import (
 
 from .const import (
     CONF_API_KEY,
+    CONF_CREATE_DASHBOARD,
     CONF_METERING_CODE,
     CONF_PROVIDER,
     CONF_TARIFF,
@@ -55,10 +57,32 @@ def _tariff_choices() -> list[str]:
     return [*_FEATURED_TARIFFS, *remaining]
 
 
+class _TariffSelector(SelectSelector):
+    """Keep display-only rows out of Home Assistant's validated tariff values."""
+
+    def serialize(self) -> dict[str, Any]:
+        """Add disabled headings only to the frontend representation."""
+        config = super().serialize()["selector"]["select"]
+        options = [
+            {"value": key, "label": TARIFF_OPTIONS[key].title}
+            for key in _tariff_choices()
+        ]
+        split = len(_FEATURED_TARIFFS)
+        rows = [
+            {"value": "featured", "label": "Most used tariffs", "disabled": True},
+            *options[:split],
+            {"value": "divider", "label": "─────────────────", "disabled": True},
+            {"value": "other", "label": "Other tariffs", "disabled": True},
+            *options[split:],
+        ]
+        return {"selector": {"select": {**config, "options": rows}}}
+
+
 class SwissDynamicTariffsConfigFlow(ConfigFlow, domain=DOMAIN):
     """Config flow."""
 
     _option: TariffOption
+    _create_dashboard: bool = True
     _reauth: ConfigEntry | None = None
 
     async def async_step_user(
@@ -69,6 +93,7 @@ class SwissDynamicTariffsConfigFlow(ConfigFlow, domain=DOMAIN):
 
         if user_input is not None:
             selection = user_input[CONF_PROVIDER]
+            self._create_dashboard = user_input.get(CONF_CREATE_DASHBOARD, True)
             option = get_tariff_option(selection)
             if option.provider == PROVIDER_INNOSTROM:
                 self._option = option
@@ -83,6 +108,7 @@ class SwissDynamicTariffsConfigFlow(ConfigFlow, domain=DOMAIN):
                 data={
                     CONF_PROVIDER: option.provider,
                     CONF_TARIFF: option.tariff_name,
+                    CONF_CREATE_DASHBOARD: self._create_dashboard,
                 },
             )
 
@@ -90,13 +116,14 @@ class SwissDynamicTariffsConfigFlow(ConfigFlow, domain=DOMAIN):
             step_id="user",
             data_schema=vol.Schema(
                 {
-                    vol.Required(CONF_PROVIDER): SelectSelector(
+                    vol.Required(CONF_PROVIDER): _TariffSelector(
                         SelectSelectorConfig(
                             options=_tariff_choices(),
                             mode=SelectSelectorMode.DROPDOWN,
                             translation_key="tariff",
                         )
-                    )
+                    ),
+                    vol.Required(CONF_CREATE_DASHBOARD, default=True): bool,
                 }
             ),
         )
@@ -156,6 +183,7 @@ class SwissDynamicTariffsConfigFlow(ConfigFlow, domain=DOMAIN):
                             CONF_TARIFF: option.tariff_name,
                             CONF_METERING_CODE: meter,
                             CONF_API_KEY: token,
+                            CONF_CREATE_DASHBOARD: self._create_dashboard,
                         },
                     )
         fields = {}

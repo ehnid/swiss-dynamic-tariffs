@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import logging
 from pathlib import Path
 
@@ -15,6 +16,7 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from .const import (
     CONF_PROVIDER,
     CONF_API_KEY,
+    CONF_CREATE_DASHBOARD,
     CONF_METERING_CODE,
     CONF_TARIFF,
     DOMAIN,
@@ -54,12 +56,6 @@ async def async_setup(
     )
     ha_frontend.add_extra_js_url(hass, f"{FRONTEND_URL}?v={VERSION}")
     register_window_service(hass)
-    try:
-        await async_ensure_user_dashboard(hass)
-    except Exception:
-        # Dashboard provisioning is a convenience and must never prevent tariff
-        # sensors from loading if Home Assistant changes its Lovelace internals.
-        _LOGGER.exception("Unable to create the user-managed tariff dashboard")
 
     return True
 
@@ -92,6 +88,16 @@ async def async_setup_entry(
     )
 
     await coordinator.async_config_entry_first_refresh()
+
+    # Older entries provisioned a shared dashboard automatically. Concurrent
+    # entries must not both create it before the first layout has been saved.
+    if entry.data.get(CONF_CREATE_DASHBOARD, True):
+        lock = hass.data.setdefault(f"{DOMAIN}_dashboard_lock", asyncio.Lock())
+        async with lock:
+            try:
+                await async_ensure_user_dashboard(hass)
+            except Exception:
+                _LOGGER.exception("Unable to create the user-managed tariff dashboard")
 
     hass.data[DOMAIN][entry.entry_id] = coordinator
 

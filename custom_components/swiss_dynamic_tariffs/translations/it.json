@@ -5,7 +5,8 @@
         "title": "Swiss Dynamic Tariffs",
         "description": "Seleziona il fornitore di energia e la tariffa.",
         "data": {
-          "provider": "Fornitore e tariffa"
+          "provider": "Fornitore e tariffa",
+          "create_dashboard": "Crea una plancia condivisa e mostrala nella barra laterale"
         }
       },
       "credentials": {
@@ -157,6 +158,9 @@
   "selector": {
     "tariff": {
       "options": {
+        "featured": "Tariffe più utilizzate",
+        "divider": "─────────────────",
+        "other": "Altre tariffe",
         "ega": "Elektra Aettenschwil – Einheitstarif mit dynamischer Netznutzung",
         "aew_classic": "AEW – Classic Dynamic",
         "aew_power": "AEW – Power Dynamic",
