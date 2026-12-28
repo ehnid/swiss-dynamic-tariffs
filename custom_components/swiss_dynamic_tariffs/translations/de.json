@@ -7,10 +7,24 @@
         "data": {
           "provider": "Anbieter und Tarif"
         }
+      },
+      "credentials": {
+        "title": "InnoStrom",
+        "description": "InnoStrom bestimmt den Vertrag für {tariff} anhand des Messpunkts. Kundentoken ohne Bearer eingeben.",
+        "data": {
+          "metering_code": "Messpunktnummer",
+          "api_key": "Kundentoken"
+        }
       }
     },
     "abort": {
-      "already_configured": "Dieser Anbieter und Tarif sind bereits konfiguriert."
+      "already_configured": "Dieser Anbieter und Tarif sind bereits konfiguriert.",
+      "reauth_successful": "Token aktualisiert."
+    },
+    "error": {
+      "invalid_auth": "Messpunkt und Token prüfen.",
+      "cannot_connect": "InnoStrom ist nicht erreichbar.",
+      "invalid_data": "Ungültige Tarifdaten."
     }
   },
   "options": {
@@ -32,56 +46,134 @@
   },
   "entity": {
     "sensor": {
-      "forecast": { "name": "Tarifprognose" },
-      "electricity_current_price": { "name": "Aktueller Energiepreis" },
-      "electricity_next_price": { "name": "Nächster Energiepreis" },
+      "forecast": {
+        "name": "Tarifprognose"
+      },
+      "electricity_current_price": {
+        "name": "Aktueller Energiepreis"
+      },
+      "electricity_next_price": {
+        "name": "Nächster Energiepreis"
+      },
       "electricity_today_min": {
-        "name": "Günstigste Viertelstunde – Energiepreis"
+        "name": "Günstigste Tarifperiode – Energiepreis"
       },
       "electricity_today_max": {
-        "name": "Teuerste Viertelstunde – Energiepreis"
+        "name": "Teuerste Tarifperiode – Energiepreis"
       },
       "electricity_average_price": {
         "name": "Durchschnittlicher Energiepreis"
       },
-      "feed_in_current_price": { "name": "Aktuelle Einspeisevergütung" },
-      "feed_in_next_price": { "name": "Nächste Einspeisevergütung" },
-      "feed_in_today_min": { "name": "Niedrigste Einspeisevergütung" },
-      "feed_in_today_max": { "name": "Höchste Einspeisevergütung" },
+      "feed_in_current_price": {
+        "name": "Aktuelle Einspeisevergütung"
+      },
+      "feed_in_next_price": {
+        "name": "Nächste Einspeisevergütung"
+      },
+      "feed_in_today_min": {
+        "name": "Niedrigste Einspeisevergütung"
+      },
+      "feed_in_today_max": {
+        "name": "Höchste Einspeisevergütung"
+      },
       "feed_in_average_price": {
         "name": "Durchschnittliche Einspeisevergütung"
       },
-      "grid_usage_current_price": { "name": "Aktueller Netznutzungstarif" },
-      "grid_usage_next_price": { "name": "Nächster Netznutzungstarif" },
+      "grid_usage_current_price": {
+        "name": "Aktueller Netznutzungstarif"
+      },
+      "grid_usage_next_price": {
+        "name": "Nächster Netznutzungstarif"
+      },
       "grid_usage_today_min": {
-        "name": "Günstigste Viertelstunde – Netznutzung"
+        "name": "Günstigste Tarifperiode – Netznutzung"
       },
       "grid_usage_today_max": {
-        "name": "Teuerste Viertelstunde – Netznutzung"
+        "name": "Teuerste Tarifperiode – Netznutzung"
       },
       "grid_usage_average_price": {
         "name": "Durchschnittlicher Netznutzungstarif"
       },
-      "grid_current_price": { "name": "Aktueller Netztarif inkl. Abgaben" },
-      "grid_next_price": { "name": "Nächster Netztarif inkl. Abgaben" },
+      "grid_current_price": {
+        "name": "Aktueller Netztarif inkl. Abgaben"
+      },
+      "grid_next_price": {
+        "name": "Nächster Netztarif inkl. Abgaben"
+      },
       "grid_today_min": {
-        "name": "Günstigste Viertelstunde – Netz inklusive Abgaben"
+        "name": "Günstigste Tarifperiode – Netz inklusive Abgaben"
       },
       "grid_today_max": {
-        "name": "Teuerste Viertelstunde – Netz inklusive Abgaben"
+        "name": "Teuerste Tarifperiode – Netz inklusive Abgaben"
       },
       "grid_average_price": {
         "name": "Durchschnittlicher Netztarif inkl. Abgaben"
       },
-      "integrated_current_price": { "name": "Aktueller Gesamtpreis" },
-      "integrated_next_price": { "name": "Nächster Gesamtpreis" },
+      "integrated_current_price": {
+        "name": "Aktueller Gesamtpreis"
+      },
+      "integrated_next_price": {
+        "name": "Nächster Gesamtpreis"
+      },
       "integrated_today_min": {
-        "name": "Günstigste Viertelstunde – Gesamtpreis"
+        "name": "Günstigste Tarifperiode – Gesamtpreis"
       },
       "integrated_today_max": {
-        "name": "Teuerste Viertelstunde – Gesamtpreis"
+        "name": "Teuerste Tarifperiode – Gesamtpreis"
       },
-      "integrated_average_price": { "name": "Durchschnittlicher Gesamtpreis" }
+      "integrated_average_price": {
+        "name": "Durchschnittlicher Gesamtpreis"
+      }
+    },
+    "binary_sensor": {
+      "tomorrow_available": {
+        "name": "Morgen vollständig verfügbar"
+      }
+    }
+  },
+  "services": {
+    "cheapest_window": {
+      "name": "Günstigstes zusammenhängendes Zeitfenster",
+      "description": "Ermittelt das Zeitfenster mit dem tiefsten Durchschnittspreis. Zeiten im ISO-8601-Format mit UTC-Versatz eingeben.",
+      "fields": {
+        "entity_id": {
+          "name": "Tarifprognose-Sensor"
+        },
+        "component": {
+          "name": "Preiskomponente"
+        },
+        "duration_minutes": {
+          "name": "Dauer in Minuten"
+        },
+        "earliest_start": {
+          "name": "Frühester Start"
+        },
+        "latest_start": {
+          "name": "Spätester Start"
+        }
+      }
+    }
+  },
+  "selector": {
+    "tariff": {
+      "options": {
+        "ega": "Elektra Aettenschwil – Einheitstarif mit dynamischer Netznutzung",
+        "aew_classic": "AEW – Classic Dynamic",
+        "aew_power": "AEW – Power Dynamic",
+        "energie_thun": "Energie Thun – Netznutzung Haushalt dynamisch",
+        "ew_hoefe": "EW Höfe – Höfner Stromnetz 400B Vario",
+        "ibb": "IBB Brugg – BasisDynamisch",
+        "ail": "AIL – Casa & PMI dinamica Tìacqua",
+        "bkw": "BKW – dynamische Einspeisevergütung",
+        "ckw": "CKW – Home Dynamic",
+        "ckw_business": "CKW – Business Dynamic",
+        "groupe_e": "Groupe E – Vario",
+        "primeo": "Primeo Energie – Netz dynamisch",
+        "primeo_avag": "Primeo Energie – Netz dynamisch (AVAG)",
+        "primeo_elag": "Primeo Energie – Netz dynamisch (ELAG)",
+        "ekz": "EKZ – Energie Dynamisch + Netz 400D",
+        "ekz_einsiedeln": "EKZ Einsiedeln – Energie Dynamisch + Netz 400D"
+      }
     }
   }
 }

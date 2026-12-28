@@ -7,10 +7,24 @@
         "data": {
           "provider": "Provider and tariff"
         }
+      },
+      "credentials": {
+        "title": "InnoStrom",
+        "description": "InnoStrom selects the contract for {tariff} by metering code. Enter the customer token without Bearer.",
+        "data": {
+          "metering_code": "Metering code",
+          "api_key": "Customer token"
+        }
       }
     },
     "abort": {
-      "already_configured": "This provider and tariff are already configured."
+      "already_configured": "This provider and tariff are already configured.",
+      "reauth_successful": "Token updated."
+    },
+    "error": {
+      "invalid_auth": "Check metering code and token.",
+      "cannot_connect": "InnoStrom is unreachable.",
+      "invalid_data": "Invalid tariff data."
     }
   },
   "options": {
@@ -32,46 +46,134 @@
   },
   "entity": {
     "sensor": {
-      "forecast": { "name": "Tariff forecast" },
-      "electricity_current_price": { "name": "Current electricity price" },
-      "electricity_next_price": { "name": "Next electricity price" },
+      "forecast": {
+        "name": "Tariff forecast"
+      },
+      "electricity_current_price": {
+        "name": "Current electricity price"
+      },
+      "electricity_next_price": {
+        "name": "Next electricity price"
+      },
       "electricity_today_min": {
-        "name": "Cheapest quarter-hour – electricity"
+        "name": "Cheapest period – electricity"
       },
       "electricity_today_max": {
-        "name": "Most expensive quarter-hour – electricity"
+        "name": "Most expensive period – electricity"
       },
-      "electricity_average_price": { "name": "Average electricity price" },
-      "feed_in_current_price": { "name": "Current feed-in remuneration" },
-      "feed_in_next_price": { "name": "Next feed-in remuneration" },
-      "feed_in_today_min": { "name": "Lowest feed-in remuneration" },
-      "feed_in_today_max": { "name": "Highest feed-in remuneration" },
-      "feed_in_average_price": { "name": "Average feed-in remuneration" },
-      "grid_usage_current_price": { "name": "Current grid usage tariff" },
-      "grid_usage_next_price": { "name": "Next grid usage tariff" },
-      "grid_usage_today_min": { "name": "Cheapest quarter-hour – grid usage" },
+      "electricity_average_price": {
+        "name": "Average electricity price"
+      },
+      "feed_in_current_price": {
+        "name": "Current feed-in remuneration"
+      },
+      "feed_in_next_price": {
+        "name": "Next feed-in remuneration"
+      },
+      "feed_in_today_min": {
+        "name": "Lowest feed-in remuneration"
+      },
+      "feed_in_today_max": {
+        "name": "Highest feed-in remuneration"
+      },
+      "feed_in_average_price": {
+        "name": "Average feed-in remuneration"
+      },
+      "grid_usage_current_price": {
+        "name": "Current grid usage tariff"
+      },
+      "grid_usage_next_price": {
+        "name": "Next grid usage tariff"
+      },
+      "grid_usage_today_min": {
+        "name": "Cheapest period – grid usage"
+      },
       "grid_usage_today_max": {
-        "name": "Most expensive quarter-hour – grid usage"
+        "name": "Most expensive period – grid usage"
       },
-      "grid_usage_average_price": { "name": "Average grid usage tariff" },
-      "grid_current_price": { "name": "Current grid tariff incl. levies" },
-      "grid_next_price": { "name": "Next grid tariff incl. levies" },
+      "grid_usage_average_price": {
+        "name": "Average grid usage tariff"
+      },
+      "grid_current_price": {
+        "name": "Current grid tariff incl. levies"
+      },
+      "grid_next_price": {
+        "name": "Next grid tariff incl. levies"
+      },
       "grid_today_min": {
-        "name": "Cheapest quarter-hour – grid incl. levies"
+        "name": "Cheapest period – grid incl. levies"
       },
       "grid_today_max": {
-        "name": "Most expensive quarter-hour – grid incl. levies"
+        "name": "Most expensive period – grid incl. levies"
       },
-      "grid_average_price": { "name": "Average grid tariff incl. levies" },
-      "integrated_current_price": { "name": "Current total price" },
-      "integrated_next_price": { "name": "Next total price" },
+      "grid_average_price": {
+        "name": "Average grid tariff incl. levies"
+      },
+      "integrated_current_price": {
+        "name": "Current total price"
+      },
+      "integrated_next_price": {
+        "name": "Next total price"
+      },
       "integrated_today_min": {
-        "name": "Cheapest quarter-hour – total price"
+        "name": "Cheapest period – total price"
       },
       "integrated_today_max": {
-        "name": "Most expensive quarter-hour – total price"
+        "name": "Most expensive period – total price"
       },
-      "integrated_average_price": { "name": "Average total price" }
+      "integrated_average_price": {
+        "name": "Average total price"
+      }
+    },
+    "binary_sensor": {
+      "tomorrow_available": {
+        "name": "Tomorrow fully covered"
+      }
+    }
+  },
+  "services": {
+    "cheapest_window": {
+      "name": "Cheapest continuous window",
+      "description": "Returns the lowest average price for a continuous run. Use ISO 8601 timestamps with UTC offset.",
+      "fields": {
+        "entity_id": {
+          "name": "Forecast sensor"
+        },
+        "component": {
+          "name": "Price component"
+        },
+        "duration_minutes": {
+          "name": "Duration in minutes"
+        },
+        "earliest_start": {
+          "name": "Earliest start"
+        },
+        "latest_start": {
+          "name": "Latest start"
+        }
+      }
+    }
+  },
+  "selector": {
+    "tariff": {
+      "options": {
+        "ega": "Elektra Aettenschwil – Einheitstarif mit dynamischer Netznutzung",
+        "aew_classic": "AEW – Classic Dynamic",
+        "aew_power": "AEW – Power Dynamic",
+        "energie_thun": "Energie Thun – Netznutzung Haushalt dynamisch",
+        "ew_hoefe": "EW Höfe – Höfner Stromnetz 400B Vario",
+        "ibb": "IBB Brugg – BasisDynamisch",
+        "ail": "AIL – Casa & PMI dinamica Tìacqua",
+        "bkw": "BKW – Dynamic feed-in remuneration",
+        "ckw": "CKW – Home Dynamic",
+        "ckw_business": "CKW – Business Dynamic",
+        "groupe_e": "Groupe E – Vario",
+        "primeo": "Primeo Energie – Netz dynamisch",
+        "primeo_avag": "Primeo Energie – Netz dynamisch (AVAG)",
+        "primeo_elag": "Primeo Energie – Netz dynamisch (ELAG)",
+        "ekz": "EKZ – Energie Dynamisch + Netz 400D",
+        "ekz_einsiedeln": "EKZ Einsiedeln – Energie Dynamisch + Netz 400D"
+      }
     }
   }
 }

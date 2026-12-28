@@ -15,7 +15,7 @@ from ..exceptions import (
 )
 from ..models import TariffPeriod
 from .base import TariffProvider
-from .parser import parse_tariff_response
+from .parser import parse_tariff_response, publication_timestamp
 
 SWISS_TIME_ZONE = ZoneInfo("Europe/Zurich")
 
@@ -90,6 +90,8 @@ class StandardTariffProvider(TariffProvider):
                 f"Unable to reach the {self.name} API"
             ) from err
 
-        return self.validate_periods(
+        periods = self.validate_periods(
             parse_tariff_response(data, self.supported_tariff_types)
         )
+        self.published_at = publication_timestamp(data)
+        return periods

@@ -1,0 +1,37 @@
+cheapest_window:
+  fields:
+    entity_id:
+      required: true
+      selector:
+        entity:
+          integration: swiss_dynamic_tariffs
+          domain: sensor
+    component:
+      required: true
+      selector:
+        select:
+          options:
+            - integrated
+            - electricity
+            - grid_usage
+            - grid
+            - feed_in
+    duration_minutes:
+      required: true
+      default: 60
+      selector:
+        number:
+          min: 1
+          max: 10080
+          mode: box
+          unit_of_measurement: min
+    earliest_start:
+      example: "2027-01-01T18:00:00+01:00"
+      selector:
+        text:
+    latest_start:
+      example: "2027-01-02T05:00:00+01:00"
+      selector:
+        text:
+  response:
+    optional: false

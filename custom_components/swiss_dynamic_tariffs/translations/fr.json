@@ -7,10 +7,24 @@
         "data": {
           "provider": "Fournisseur et tarif"
         }
+      },
+      "credentials": {
+        "title": "InnoStrom",
+        "description": "InnoStrom détermine le contrat pour {tariff} selon le point de mesure. Saisissez le jeton sans Bearer.",
+        "data": {
+          "metering_code": "Point de mesure",
+          "api_key": "Jeton client"
+        }
       }
     },
     "abort": {
-      "already_configured": "Ce fournisseur et ce tarif sont déjà configurés."
+      "already_configured": "Ce fournisseur et ce tarif sont déjà configurés.",
+      "reauth_successful": "Jeton mis à jour."
+    },
+    "error": {
+      "invalid_auth": "Vérifiez le point de mesure et le jeton.",
+      "cannot_connect": "InnoStrom est inaccessible.",
+      "invalid_data": "Données tarifaires incorrectes."
     }
   },
   "options": {
@@ -32,22 +46,36 @@
   },
   "entity": {
     "sensor": {
-      "forecast": { "name": "Prévision tarifaire" },
-      "electricity_current_price": { "name": "Prix actuel de l’énergie" },
-      "electricity_next_price": { "name": "Prochain prix de l’énergie" },
+      "forecast": {
+        "name": "Prévision tarifaire"
+      },
+      "electricity_current_price": {
+        "name": "Prix actuel de l’énergie"
+      },
+      "electricity_next_price": {
+        "name": "Prochain prix de l’énergie"
+      },
       "electricity_today_min": {
-        "name": "Quart d’heure le moins cher – énergie"
+        "name": "Intervalle le moins cher – énergie"
       },
       "electricity_today_max": {
-        "name": "Quart d’heure le plus cher – énergie"
+        "name": "Intervalle le plus cher – énergie"
       },
-      "electricity_average_price": { "name": "Prix moyen de l’énergie" },
+      "electricity_average_price": {
+        "name": "Prix moyen de l’énergie"
+      },
       "feed_in_current_price": {
         "name": "Rétribution actuelle de l’injection"
       },
-      "feed_in_next_price": { "name": "Prochaine rétribution de l’injection" },
-      "feed_in_today_min": { "name": "Rétribution minimale de l’injection" },
-      "feed_in_today_max": { "name": "Rétribution maximale de l’injection" },
+      "feed_in_next_price": {
+        "name": "Prochaine rétribution de l’injection"
+      },
+      "feed_in_today_min": {
+        "name": "Rétribution minimale de l’injection"
+      },
+      "feed_in_today_max": {
+        "name": "Rétribution maximale de l’injection"
+      },
       "feed_in_average_price": {
         "name": "Rétribution moyenne de l’injection"
       },
@@ -58,10 +86,10 @@
         "name": "Prochain tarif d’utilisation du réseau"
       },
       "grid_usage_today_min": {
-        "name": "Quart d’heure le moins cher – utilisation du réseau"
+        "name": "Intervalle le moins cher – utilisation du réseau"
       },
       "grid_usage_today_max": {
-        "name": "Quart d’heure le plus cher – utilisation du réseau"
+        "name": "Intervalle le plus cher – utilisation du réseau"
       },
       "grid_usage_average_price": {
         "name": "Tarif moyen d’utilisation du réseau"
@@ -73,23 +101,79 @@
         "name": "Prochain tarif réseau, taxes comprises"
       },
       "grid_today_min": {
-        "name": "Quart d’heure le moins cher – réseau, taxes comprises"
+        "name": "Intervalle le moins cher – réseau, taxes comprises"
       },
       "grid_today_max": {
-        "name": "Quart d’heure le plus cher – réseau, taxes comprises"
+        "name": "Intervalle le plus cher – réseau, taxes comprises"
       },
       "grid_average_price": {
         "name": "Tarif réseau moyen, taxes comprises"
       },
-      "integrated_current_price": { "name": "Prix total actuel" },
-      "integrated_next_price": { "name": "Prochain prix total" },
+      "integrated_current_price": {
+        "name": "Prix total actuel"
+      },
+      "integrated_next_price": {
+        "name": "Prochain prix total"
+      },
       "integrated_today_min": {
-        "name": "Quart d’heure le moins cher – prix total"
+        "name": "Intervalle le moins cher – prix total"
       },
       "integrated_today_max": {
-        "name": "Quart d’heure le plus cher – prix total"
+        "name": "Intervalle le plus cher – prix total"
       },
-      "integrated_average_price": { "name": "Prix total moyen" }
+      "integrated_average_price": {
+        "name": "Prix total moyen"
+      }
+    },
+    "binary_sensor": {
+      "tomorrow_available": {
+        "name": "Demain entièrement disponible"
+      }
+    }
+  },
+  "services": {
+    "cheapest_window": {
+      "name": "Plage continue la moins chère",
+      "description": "Renvoie la plage au prix moyen le plus bas. Utilisez des dates ISO 8601 avec décalage UTC.",
+      "fields": {
+        "entity_id": {
+          "name": "Capteur de prévision tarifaire"
+        },
+        "component": {
+          "name": "Composante du prix"
+        },
+        "duration_minutes": {
+          "name": "Durée en minutes"
+        },
+        "earliest_start": {
+          "name": "Début au plus tôt"
+        },
+        "latest_start": {
+          "name": "Début au plus tard"
+        }
+      }
+    }
+  },
+  "selector": {
+    "tariff": {
+      "options": {
+        "ega": "Elektra Aettenschwil – Einheitstarif mit dynamischer Netznutzung",
+        "aew_classic": "AEW – Classic Dynamic",
+        "aew_power": "AEW – Power Dynamic",
+        "energie_thun": "Energie Thun – Netznutzung Haushalt dynamisch",
+        "ew_hoefe": "EW Höfe – Höfner Stromnetz 400B Vario",
+        "ibb": "IBB Brugg – BasisDynamisch",
+        "ail": "AIL – Casa & PMI dinamica Tìacqua",
+        "bkw": "BKW – Rétribution dynamique de l’injection",
+        "ckw": "CKW – Home Dynamic",
+        "ckw_business": "CKW – Business Dynamic",
+        "groupe_e": "Groupe E – Vario",
+        "primeo": "Primeo Energie – Netz dynamisch",
+        "primeo_avag": "Primeo Energie – Netz dynamisch (AVAG)",
+        "primeo_elag": "Primeo Energie – Netz dynamisch (ELAG)",
+        "ekz": "EKZ – Energie Dynamisch + Netz 400D",
+        "ekz_einsiedeln": "EKZ Einsiedeln – Energie Dynamisch + Netz 400D"
+      }
     }
   }
 }

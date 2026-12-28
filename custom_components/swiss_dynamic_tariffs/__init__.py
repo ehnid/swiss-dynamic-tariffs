@@ -9,12 +9,13 @@ from homeassistant.components import frontend as ha_frontend
 from homeassistant.components.http import StaticPathConfig
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
-from homeassistant.exceptions import ConfigEntryNotReady
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .const import (
     CONF_PROVIDER,
+    CONF_API_KEY,
+    CONF_METERING_CODE,
     CONF_TARIFF,
     DOMAIN,
     FRONTEND_URL,
@@ -25,6 +26,7 @@ from .const import (
 from .dashboard import async_ensure_user_dashboard
 from .coordinator import SwissDynamicTariffsCoordinator
 from .providers.registry import create_provider
+from .window import register_window_service
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -51,6 +53,7 @@ async def async_setup(
         ]
     )
     ha_frontend.add_extra_js_url(hass, f"{FRONTEND_URL}?v={VERSION}")
+    register_window_service(hass)
     try:
         await async_ensure_user_dashboard(hass)
     except Exception:
@@ -74,7 +77,13 @@ async def async_setup_entry(
 
     session = async_get_clientsession(hass)
 
-    provider = create_provider(provider_name, session, tariff_name)
+    provider = create_provider(
+        provider_name,
+        session,
+        tariff_name,
+        metering_code=entry.data.get(CONF_METERING_CODE),
+        token=entry.data.get(CONF_API_KEY),
+    )
 
     coordinator = SwissDynamicTariffsCoordinator(
         hass,
@@ -82,10 +91,7 @@ async def async_setup_entry(
         entry,
     )
 
-    try:
-        await coordinator.async_config_entry_first_refresh()
-    except Exception as err:
-        raise ConfigEntryNotReady(f"Initial tariff fetch failed: {err}") from err
+    await coordinator.async_config_entry_first_refresh()
 
     hass.data[DOMAIN][entry.entry_id] = coordinator
 

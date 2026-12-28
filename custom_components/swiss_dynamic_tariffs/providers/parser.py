@@ -34,8 +34,10 @@ def _parse_price_component(data: object) -> float | None:
         raise ProviderDataError(f"Unsupported price unit(s): {units}")
 
     try:
+        if isinstance(component["value"], bool):
+            raise ProviderDataError("Invalid price value")
         value = float(component["value"])
-    except (KeyError, TypeError, ValueError) as err:
+    except (KeyError, TypeError, ValueError, OverflowError) as err:
         raise ProviderDataError("Invalid price value") from err
 
     if not math.isfinite(value):
@@ -59,6 +61,12 @@ def _parse_timestamp(value: object) -> datetime:
         raise ProviderDataError("Tariff timestamp must include a timezone")
 
     return timestamp
+
+
+def publication_timestamp(data: dict) -> datetime | None:
+    """Keep the source publication time distinct from the local fetch time."""
+    value = data.get("publication_timestamp")
+    return _parse_timestamp(value) if value is not None else None
 
 
 def parse_tariff_response(

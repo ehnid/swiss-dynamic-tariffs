@@ -7,6 +7,7 @@ from unittest.mock import Mock
 import pytest
 from homeassistant.components.sensor import SensorDeviceClass, SensorStateClass
 from homeassistant.const import UnitOfTime
+from custom_components.swiss_dynamic_tariffs.models import TariffPeriod
 
 from custom_components.swiss_dynamic_tariffs.const import (
     CURRENCY_PER_KWH,
@@ -27,13 +28,20 @@ from custom_components.swiss_dynamic_tariffs.sensor import (
 
 
 class FakeCoordinator:
+    fetched_at = None
+    retained_until = None
+    tomorrow_available = False
     provider = SimpleNamespace(
         name="BKW",
+        api_url="https://example.org",
+        tariff_name="feed_in",
+        published_at=None,
+        vat_included=None,
         attribution="Data provided by BKW",
         supported_tariff_types=("feed_in",),
     )
 
-    current_period = SimpleNamespace(
+    current_period = TariffPeriod(
         electricity=0.25,
         feed_in=0.10,
         grid_usage=0.04,
@@ -43,7 +51,7 @@ class FakeCoordinator:
         end=datetime.fromisoformat("2026-01-01T01:00:00+00:00"),
     )
 
-    next_period = SimpleNamespace(
+    next_period = TariffPeriod(
         electricity=0.40,
         feed_in=0.12,
         grid_usage=0.04,
@@ -53,7 +61,7 @@ class FakeCoordinator:
         end=datetime.fromisoformat("2026-01-01T02:00:00+00:00"),
     )
 
-    cheapest = SimpleNamespace(
+    cheapest = TariffPeriod(
         electricity=0.05,
         feed_in=0.10,
         grid_usage=0.04,
@@ -63,7 +71,7 @@ class FakeCoordinator:
         end=datetime.fromisoformat("2026-01-01T04:00:00+00:00"),
     )
 
-    most_expensive = SimpleNamespace(
+    most_expensive = TariffPeriod(
         electricity=0.60,
         feed_in=0.10,
         grid_usage=0.04,
@@ -222,6 +230,10 @@ def test_forecast_sensor_exposes_complete_published_window():
     coordinator = FakeCoordinator()
     coordinator.provider = SimpleNamespace(
         name="CKW",
+        api_url="https://example.org",
+        tariff_name="home_dynamic",
+        published_at=None,
+        vat_included=None,
         attribution="Data provided by CKW",
         supported_tariff_types=(
             "electricity",
@@ -237,6 +249,15 @@ def test_forecast_sensor_exposes_complete_published_window():
     assert sensor.entity_description.device_class == SensorDeviceClass.DURATION
     assert sensor.entity_description.native_unit_of_measurement == UnitOfTime.HOURS
     assert sensor.extra_state_attributes == {
+        "source_url": "https://example.org",
+        "tariff_name": "home_dynamic",
+        "fetched_at": None,
+        "retained_until": None,
+        "published_at": None,
+        "vat_included": None,
+        "tomorrow_available": False,
+        "components": ["electricity", "feed_in", "grid", "grid_usage", "integrated"],
+        "period_minutes": [60],
         "available_from": FakeCoordinator.current_period.start,
         "available_until": FakeCoordinator.most_expensive.end,
         "period_count": 4,

@@ -7,10 +7,24 @@
         "data": {
           "provider": "Fornitore e tariffa"
         }
+      },
+      "credentials": {
+        "title": "InnoStrom",
+        "description": "InnoStrom determina il contratto per {tariff} tramite il punto di misura. Inserire il token senza Bearer.",
+        "data": {
+          "metering_code": "Punto di misura",
+          "api_key": "Token cliente"
+        }
       }
     },
     "abort": {
-      "already_configured": "Questo fornitore e questa tariffa sono già configurati."
+      "already_configured": "Questo fornitore e questa tariffa sono già configurati.",
+      "reauth_successful": "Token aggiornato."
+    },
+    "error": {
+      "invalid_auth": "Verificare punto di misura e token.",
+      "cannot_connect": "InnoStrom non raggiungibile.",
+      "invalid_data": "Dati tariffari non validi."
     }
   },
   "options": {
@@ -32,14 +46,24 @@
   },
   "entity": {
     "sensor": {
-      "forecast": { "name": "Previsione tariffaria" },
-      "electricity_current_price": { "name": "Prezzo attuale dell’energia" },
-      "electricity_next_price": { "name": "Prossimo prezzo dell’energia" },
-      "electricity_today_min": {
-        "name": "Quarto d’ora più economico – energia"
+      "forecast": {
+        "name": "Previsione tariffaria"
       },
-      "electricity_today_max": { "name": "Quarto d’ora più costoso – energia" },
-      "electricity_average_price": { "name": "Prezzo medio dell’energia" },
+      "electricity_current_price": {
+        "name": "Prezzo attuale dell’energia"
+      },
+      "electricity_next_price": {
+        "name": "Prossimo prezzo dell’energia"
+      },
+      "electricity_today_min": {
+        "name": "Intervallo più economico – energia"
+      },
+      "electricity_today_max": {
+        "name": "Intervallo più costoso – energia"
+      },
+      "electricity_average_price": {
+        "name": "Prezzo medio dell’energia"
+      },
       "feed_in_current_price": {
         "name": "Remunerazione attuale per l’immissione"
       },
@@ -62,10 +86,10 @@
         "name": "Prossima tariffa per l’utilizzo della rete"
       },
       "grid_usage_today_min": {
-        "name": "Quarto d’ora più economico – utilizzo della rete"
+        "name": "Intervallo più economico – utilizzo della rete"
       },
       "grid_usage_today_max": {
-        "name": "Quarto d’ora più costoso – utilizzo della rete"
+        "name": "Intervallo più costoso – utilizzo della rete"
       },
       "grid_usage_average_price": {
         "name": "Tariffa media per l’utilizzo della rete"
@@ -77,23 +101,79 @@
         "name": "Prossima tariffa di rete, tasse incluse"
       },
       "grid_today_min": {
-        "name": "Quarto d’ora più economico – rete, tasse incluse"
+        "name": "Intervallo più economico – rete, tasse incluse"
       },
       "grid_today_max": {
-        "name": "Quarto d’ora più costoso – rete, tasse incluse"
+        "name": "Intervallo più costoso – rete, tasse incluse"
       },
       "grid_average_price": {
         "name": "Tariffa di rete media, tasse incluse"
       },
-      "integrated_current_price": { "name": "Prezzo totale attuale" },
-      "integrated_next_price": { "name": "Prossimo prezzo totale" },
+      "integrated_current_price": {
+        "name": "Prezzo totale attuale"
+      },
+      "integrated_next_price": {
+        "name": "Prossimo prezzo totale"
+      },
       "integrated_today_min": {
-        "name": "Quarto d’ora più economico – prezzo totale"
+        "name": "Intervallo più economico – prezzo totale"
       },
       "integrated_today_max": {
-        "name": "Quarto d’ora più costoso – prezzo totale"
+        "name": "Intervallo più costoso – prezzo totale"
       },
-      "integrated_average_price": { "name": "Prezzo totale medio" }
+      "integrated_average_price": {
+        "name": "Prezzo totale medio"
+      }
+    },
+    "binary_sensor": {
+      "tomorrow_available": {
+        "name": "Domani interamente disponibile"
+      }
+    }
+  },
+  "services": {
+    "cheapest_window": {
+      "name": "Intervallo continuo più economico",
+      "description": "Restituisce l’intervallo con il prezzo medio più basso. Utilizzare date ISO 8601 con offset UTC.",
+      "fields": {
+        "entity_id": {
+          "name": "Sensore della previsione tariffaria"
+        },
+        "component": {
+          "name": "Componente del prezzo"
+        },
+        "duration_minutes": {
+          "name": "Durata in minuti"
+        },
+        "earliest_start": {
+          "name": "Primo inizio possibile"
+        },
+        "latest_start": {
+          "name": "Ultimo inizio possibile"
+        }
+      }
+    }
+  },
+  "selector": {
+    "tariff": {
+      "options": {
+        "ega": "Elektra Aettenschwil – Einheitstarif mit dynamischer Netznutzung",
+        "aew_classic": "AEW – Classic Dynamic",
+        "aew_power": "AEW – Power Dynamic",
+        "energie_thun": "Energie Thun – Netznutzung Haushalt dynamisch",
+        "ew_hoefe": "EW Höfe – Höfner Stromnetz 400B Vario",
+        "ibb": "IBB Brugg – BasisDynamisch",
+        "ail": "AIL – Casa & PMI dinamica Tìacqua",
+        "bkw": "BKW – Remunerazione dinamica per l’immissione",
+        "ckw": "CKW – Home Dynamic",
+        "ckw_business": "CKW – Business Dynamic",
+        "groupe_e": "Groupe E – Vario",
+        "primeo": "Primeo Energie – Netz dynamisch",
+        "primeo_avag": "Primeo Energie – Netz dynamisch (AVAG)",
+        "primeo_elag": "Primeo Energie – Netz dynamisch (ELAG)",
+        "ekz": "EKZ – Energie Dynamisch + Netz 400D",
+        "ekz_einsiedeln": "EKZ Einsiedeln – Energie Dynamisch + Netz 400D"
+      }
     }
   }
 }

@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import UTC, datetime
 from typing import Literal
 
 
@@ -25,3 +25,8 @@ class TariffPeriod:
     grid_usage: float | None = None
     grid: float | None = None
     integrated: float | None = None
+
+    @property
+    def seconds(self) -> float:
+        """Elapsed time, including on Swiss clock-change days."""
+        return (self.end.astimezone(UTC) - self.start.astimezone(UTC)).total_seconds()

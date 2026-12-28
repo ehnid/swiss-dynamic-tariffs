@@ -78,13 +78,22 @@ values.
 `coordinator.py` refreshes provider data every 15 minutes and supplies all
 entities from one cached response.
 
-New provider data is merged with previously fetched periods that have not
-ended. This specifically prevents the active BKW period from disappearing when
-the endpoint switches to a newly published day. Expired periods are not kept in
-the coordinator; historical retention belongs to Home Assistant Recorder.
+New publications replace the previous snapshot. Only BKW enables retention,
+and only when its first returned period starts at the next Swiss midnight.
+Unexpired periods ending by that boundary survive the switch in memory.
+Recorder remains responsible for historical retention.
 
-Derived minimum, maximum and average values use periods that have not ended, so
-their results remain actionable.
+Minimum, maximum and average use periods that have not ended. The average
+weights their full durations in UTC seconds. The coordinator checks tomorrow
+for continuous coverage between consecutive Zurich midnights. A binary sensor
+and the forecast attribute expose the result. The forecast carries provenance
+and publication metadata separately from the individual prices.
+
+InnoStrom uses validated meter credentials. AIL reads the dated public table,
+including the previous overnight band. The response-only action in `window.py`
+reads the coordinator associated with the selected forecast. It minimizes the
+time-weighted price for a fixed duration within the supplied start bounds.
+See [ADR 0003](adr/0003-published-periods.md).
 
 ## Entity contracts
 
@@ -180,8 +189,8 @@ For each card:
    timestamps onto the quarter-hour grid. This preserves history written before
    the linkage attributes were introduced in version 0.5.0.
 6. Exact history and provider periods are merged by start/end timestamp.
-7. The result is split into calendar days in the configured Home Assistant
-   timezone.
+7. The result is clipped to the selected calendar day in the configured
+   Home Assistant timezone, including bands spanning midnight.
 
 The later data source wins during a merge. Provider data is applied after
 history, making the latest payload authoritative if both sources cover the same

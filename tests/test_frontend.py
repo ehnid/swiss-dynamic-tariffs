@@ -115,6 +115,14 @@ const periods = parseHistoryPeriods(
 const priceAt = (timestamp) =>
   periods.find((period) => period.startTime === Date.parse(timestamp))
     ?.electricity;
+const overnight = periodsForDay([{
+  startTime: Date.parse("2026-03-28T22:00:00+01:00"),
+  endTime: Date.parse("2026-03-29T06:00:00+02:00"),
+}], "2026-03-29", "Europe/Zurich");
+if (overnight.length !== 1 || overnight[0].endTime - overnight[0].startTime !== 5 * 3600000)
+  throw Error("Overnight band clipped incorrectly");
+if (priceAt("2026-01-15T11:30:00Z") !== undefined)
+  throw Error("Exact Recorder values must not fill gaps");
 const card = new SwissDynamicTariffsCard();
 card._hass = { locale: { language: "en" } };
 let dayClick;
@@ -260,7 +268,7 @@ process.stdout.write(JSON.stringify({
         },
         "dashboardLayout": {
             "viewType": "panel",
-            "cardType": "custom:swiss-dynamic-tariffs-panel-0-5-9",
+            "cardType": "custom:swiss-dynamic-tariffs-panel-0-6-0",
         },
         "textKeysMatch": True,
         "localizedLegend": {

@@ -2,15 +2,13 @@
 
 from __future__ import annotations
 
+from datetime import UTC, datetime, timedelta
+import logging
+
 from homeassistant.config_entries import ConfigEntry
+from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.core import HomeAssistant
 from homeassistant.util import dt as dt_util
-
-from datetime import (
-    timedelta,
-)
-
-import logging
 
 from homeassistant.helpers.update_coordinator import (
     DataUpdateCoordinator,
@@ -21,6 +19,8 @@ from homeassistant.helpers.update_coordinator import (
 from .const import DEFAULT_SCAN_INTERVAL, NAME
 from .models import TariffPeriod
 from .providers.base import TariffProvider
+from .providers.standard import SWISS_TIME_ZONE
+from .exceptions import ProviderAuthenticationError, SwissDynamicTariffsError
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -38,6 +38,8 @@ class SwissDynamicTariffsCoordinator(
     ) -> None:
         """Initialize the coordinator."""
         self.provider = provider
+        self.fetched_at: datetime | None = None
+        self.retained_until: datetime | None = None
 
         super().__init__(
             hass,
@@ -62,11 +64,15 @@ class SwissDynamicTariffsCoordinator(
 
         try:
             fresh_data = await self.provider.async_get_tariffs()
-        except Exception as err:
-            _LOGGER.exception("Unable to fetch tariff data.")
+        except ProviderAuthenticationError as err:
+            if not self.provider.supports_reauth:
+                raise UpdateFailed(str(err)) from err
+            raise ConfigEntryAuthFailed(str(err)) from err
+        except (SwissDynamicTariffsError, ValueError) as err:
             raise UpdateFailed(f"Unable to fetch tariffs: {err}") from err
 
         data = self._merge_tariff_periods(fresh_data)
+        self.fetched_at = dt_util.utcnow()
 
         _LOGGER.debug("Received %d tariff periods", len(data))
 
@@ -83,16 +89,38 @@ class SwissDynamicTariffsCoordinator(
         disappearing for a continuously running Home Assistant instance.
         """
 
-        now = dt_util.now()
-        previous_data = getattr(self, "data", None) or []
-        periods = {
-            (period.start, period.end): period
-            for period in previous_data
-            if period.end > now
-        }
-        periods.update({(period.start, period.end): period for period in fresh_data})
+        self.retained_until = None
+        if not self.provider.retain_on_day_switch or not fresh_data or not self.data:
+            return fresh_data
+        now = dt_util.now().astimezone(SWISS_TIME_ZONE)
+        tomorrow = datetime.combine(
+            now.date() + timedelta(days=1), datetime.min.time(), SWISS_TIME_ZONE
+        )
+        # Only a complete switch to tomorrow permits reuse. Never restore gaps
+        # inside a corrected publication, even for BKW.
+        if fresh_data[0].start != tomorrow:
+            return fresh_data
+        retained = [p for p in self.data if now < p.end <= tomorrow]
+        if retained:
+            self.retained_until = retained[-1].end
+        return retained + fresh_data
 
-        return sorted(periods.values(), key=lambda period: period.start)
+    @property
+    def tomorrow_available(self) -> bool:
+        """Require continuous coverage of the next Swiss calendar day."""
+        today = dt_util.now().astimezone(SWISS_TIME_ZONE).date()
+        start = datetime.combine(
+            today + timedelta(days=1), datetime.min.time(), SWISS_TIME_ZONE
+        )
+        cursor = start.astimezone(UTC)
+        end = (start + timedelta(days=1)).astimezone(UTC)
+        for period in self.data or []:
+            if period.start.astimezone(UTC) > cursor:
+                return False
+            cursor = max(cursor, period.end.astimezone(UTC))
+            if cursor >= end:
+                return True
+        return False
 
     @property
     def current_period(self) -> TariffPeriod | None:
@@ -130,7 +158,7 @@ class SwissDynamicTariffsCoordinator(
         return min(upcoming, key=lambda period: period.start)
 
     def cheapest_period(self, tariff_type: str) -> TariffPeriod | None:
-        """Return the upcoming quarter-hour with the lowest price for a tariff type."""
+        """Return the unexpired period with the lowest price for a tariff type."""
 
         candidates = self._periods_with_value(tariff_type)
 
@@ -140,7 +168,7 @@ class SwissDynamicTariffsCoordinator(
         return min(candidates, key=lambda period: getattr(period, tariff_type))
 
     def most_expensive_period(self, tariff_type: str) -> TariffPeriod | None:
-        """Return the upcoming quarter-hour with the highest price for a tariff type."""
+        """Return the unexpired period with the highest price for a tariff type."""
 
         candidates = self._periods_with_value(tariff_type)
 
@@ -152,15 +180,12 @@ class SwissDynamicTariffsCoordinator(
     def average_price(self, tariff_type: str) -> float | None:
         """Return the average upcoming price for a tariff type."""
 
-        values = [
-            getattr(period, tariff_type)
-            for period in self._periods_with_value(tariff_type)
-        ]
-
-        if not values:
+        periods = self._periods_with_value(tariff_type)
+        if not periods:
             return None
-
-        return sum(values) / len(values)
+        return sum(getattr(p, tariff_type) * p.seconds for p in periods) / sum(
+            p.seconds for p in periods
+        )
 
     def future_periods(self, tariff_type: str | None = None) -> list[TariffPeriod]:
         """Return the active and future periods for a tariff component."""

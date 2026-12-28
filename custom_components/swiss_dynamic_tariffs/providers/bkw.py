@@ -11,13 +11,15 @@ from ..exceptions import (
 )
 from ..models import TariffPeriod
 from .base import TariffProvider
-from .parser import parse_tariff_response
+from .parser import parse_tariff_response, publication_timestamp
 
 
 class BKWProvider(TariffProvider):
     """BKW tariff provider."""
 
     name = "BKW"
+    api_url = BKW_API_URL
+    retain_on_day_switch = True
     attribution = "Data provided by BKW"
     supported_tariff_types = ("feed_in",)
 
@@ -58,7 +60,9 @@ class BKWProvider(TariffProvider):
         except (ClientError, TimeoutError) as err:
             raise ProviderConnectionError("Unable to reach the BKW API") from err
 
-        return self.validate_periods(parse_tariffs(data))
+        periods = self.validate_periods(parse_tariffs(data))
+        self.published_at = publication_timestamp(data)
+        return periods
 
 
 def parse_tariffs(

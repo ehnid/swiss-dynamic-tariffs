@@ -4,6 +4,7 @@ from unittest.mock import AsyncMock, Mock, patch
 
 import pytest
 from homeassistant.util import dt as dt_util
+from custom_components.swiss_dynamic_tariffs.providers.standard import SWISS_TIME_ZONE
 
 from custom_components.swiss_dynamic_tariffs.coordinator import (
     SwissDynamicTariffsCoordinator,
@@ -208,7 +209,11 @@ def test_next_period_without_current_period():
 def test_merge_keeps_active_periods_when_provider_publishes_next_day():
     """Test that still-active old data survives a provider response rollover."""
 
-    frozen_now = dt_util.now()
+    frozen_now = (
+        dt_util.now()
+        .astimezone(SWISS_TIME_ZONE)
+        .replace(hour=23, minute=0, second=0, microsecond=0)
+    )
     active = TariffPeriod(
         start=frozen_now - timedelta(minutes=5),
         end=frozen_now + timedelta(minutes=10),
@@ -226,6 +231,7 @@ def test_merge_keeps_active_periods_when_provider_publishes_next_day():
     )
     coordinator = SwissDynamicTariffsCoordinator.__new__(SwissDynamicTariffsCoordinator)
     coordinator.data = [expired, active]
+    coordinator.provider = SimpleNamespace(retain_on_day_switch=True)
 
     with patch(
         "custom_components.swiss_dynamic_tariffs.coordinator.dt_util.now",
@@ -234,6 +240,14 @@ def test_merge_keeps_active_periods_when_provider_publishes_next_day():
         merged = coordinator._merge_tariff_periods([future])
 
     assert merged == [active, future]
+    with patch(
+        "custom_components.swiss_dynamic_tariffs.coordinator.dt_util.now",
+        return_value=frozen_now,
+    ):
+        assert coordinator._merge_tariff_periods([]) == []
+        assert coordinator._merge_tariff_periods([expired]) == [expired]
+        coordinator.provider.retain_on_day_switch = False
+        assert coordinator._merge_tariff_periods([future]) == [future]
 
 
 def test_cheapest_and_most_expensive_period():

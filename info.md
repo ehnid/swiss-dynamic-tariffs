@@ -4,7 +4,7 @@
   <img src="https://raw.githubusercontent.com/ehnid/swiss-dynamic-tariffs/main/custom_components/swiss_dynamic_tariffs/brand/logo.png" alt="Swiss Dynamic Tariffs logo" width="220">
 </p>
 
-Swiss Dynamic Tariffs imports quarter-hourly prices from supported Swiss energy
+Swiss Dynamic Tariffs imports time-varying prices from supported Swiss energy
 providers into Home Assistant. Configuration is completed in the UI; no YAML or
 third-party chart card is required.
 
@@ -26,6 +26,16 @@ constraints and network planning.
 - Primeo Energie – Netz dynamisch (ELAG)
 - EKZ – Energie Dynamisch + Netz 400D
 - EKZ Einsiedeln – Energie Dynamisch + Netz 400D
+- Elektra Aettenschwil – Einheitstarif mit dynamischer Netznutzung
+- AEW – Classic Dynamic
+- AEW – Power Dynamic
+- Energie Thun – Netznutzung Haushalt dynamisch
+- EW Höfe – Höfner Stromnetz 400B Vario
+- IBB Brugg – BasisDynamisch
+- AIL – Casa & PMI dinamica Tìacqua
+
+Elektra Aettenschwil, AEW, Energie Thun, EW Höfe and IBB require a personal
+InnoStrom v2 token and metering code. AIL uses four public daily bands.
 
 Every tariff is a separate configuration-flow option, so multiple tariffs from
 the same provider can be added. The selection starts empty and requires an
@@ -35,8 +45,12 @@ explicit provider/tariff choice.
 
 The integration creates current, next, minimum, maximum and average sensors for
 every price component supplied by the selected tariff. A forecast sensor exposes
-the complete quarter-hour window currently published by the provider, including
+the complete tariff window currently published by the provider, including
 earlier periods that remain available from the source.
+
+A binary sensor reports complete coverage of tomorrow. The
+`swiss_dynamic_tariffs.cheapest_window` action finds a continuous low-price
+window of a specified duration within the available data.
 
 The integration creates a regular user-managed Home Assistant dashboard. It can
 be reordered, renamed, hidden from the sidebar or deleted under
@@ -59,7 +73,7 @@ The dashboard provides:
 - a highlighted zero line and grid lines every CHF 0.10, measured from zero;
 - all dates published by the provider, including forecasts beyond 24 hours;
 - exact hover values and minimum/maximum annotations;
-- an expandable quarter-hour table that remains open during updates.
+- an expandable tariff table that remains open during updates.
 
 Past values that remain in a provider response do not require Recorder. For
 periods already removed by the provider, Home Assistant Recorder/History must

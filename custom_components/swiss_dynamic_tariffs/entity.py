@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from homeassistant.helpers.device_registry import DeviceInfo
+from homeassistant.config_entries import ConfigEntry
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import DOMAIN, NAME, VERSION
@@ -15,7 +16,7 @@ class SwissDynamicTariffsEntity(CoordinatorEntity[SwissDynamicTariffsCoordinator
     def __init__(
         self,
         coordinator: SwissDynamicTariffsCoordinator,
-        config_entry,
+        config_entry: ConfigEntry,
     ) -> None:
         """Initialize the entity."""
         super().__init__(coordinator)

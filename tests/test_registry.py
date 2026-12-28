@@ -1,6 +1,8 @@
 """Test provider and tariff option registry."""
 
 from unittest.mock import Mock
+import json
+from pathlib import Path
 
 from custom_components.swiss_dynamic_tariffs.providers.bkw import BKWProvider
 from custom_components.swiss_dynamic_tariffs.providers.ckw import CKWProvider
@@ -27,10 +29,21 @@ def test_provider_lookup():
     assert get_provider("primeo") is PrimeoProvider
 
 
+def test_all_options_are_translated() -> None:
+    root = Path(__file__).parents[1] / "custom_components" / "swiss_dynamic_tariffs"
+    for file in (root / "translations").glob("*.json"):
+        translation = json.loads(file.read_text(encoding="utf-8"))
+        assert (
+            translation["selector"]["tariff"]["options"].keys() == TARIFF_OPTIONS.keys()
+        )
+        assert translation["entity"]["binary_sensor"]["tomorrow_available"]["name"]
+        assert translation["services"]["cheapest_window"]["name"]
+
+
 def test_tariff_options_are_complete():
     """Test selectable option titles and exact tariff names."""
 
-    assert len(TARIFF_OPTIONS) == 9
+    assert len(TARIFF_OPTIONS) == 16
     assert get_tariff_option("ckw_business").title == "CKW – Business Dynamic"
     assert get_tariff_option("primeo_avag").tariff_name == "NetzDynamischAVAG"
     assert (

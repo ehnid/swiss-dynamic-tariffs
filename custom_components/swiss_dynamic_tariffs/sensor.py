@@ -143,7 +143,7 @@ class SwissDynamicTariffSensor(
     def __init__(
         self,
         coordinator: SwissDynamicTariffsCoordinator,
-        config_entry,
+        config_entry: ConfigEntry,
         description: TariffSensorDescription,
     ) -> None:
         """Initialize sensor."""
@@ -227,7 +227,7 @@ class SwissDynamicTariffForecastSensor(
     SwissDynamicTariffsEntity,
     SensorEntity,
 ):
-    """Sensor exposing the provider's complete published quarter-hour window."""
+    """Sensor exposing the provider's complete tariff window."""
 
     entity_description = FORECAST_DESCRIPTION
     _attr_has_entity_name = True
@@ -251,10 +251,7 @@ class SwissDynamicTariffForecastSensor(
         if not periods:
             return None
 
-        return (
-            sum((period.end - period.start).total_seconds() for period in periods)
-            / 3600
-        )
+        return sum(period.seconds for period in periods) / 3600
 
     @property
     def extra_state_attributes(self) -> dict[str, object] | None:
@@ -283,6 +280,17 @@ class SwissDynamicTariffForecastSensor(
             prices.append(price)
 
         return {
+            "source_url": self.coordinator.provider.api_url,
+            "tariff_name": self.coordinator.provider.tariff_name,
+            "fetched_at": self.coordinator.fetched_at,
+            "published_at": self.coordinator.provider.published_at,
+            "retained_until": self.coordinator.retained_until,
+            "vat_included": self.coordinator.provider.vat_included,
+            "components": sorted(
+                {key for price in prices for key in tariff_types if key in price}
+            ),
+            "period_minutes": sorted({period.seconds / 60 for period in periods}),
+            "tomorrow_available": self.coordinator.tomorrow_available,
             "available_from": periods[0].start,
             "available_until": periods[-1].end,
             "period_count": len(periods),

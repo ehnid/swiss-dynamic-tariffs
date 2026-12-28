@@ -8,12 +8,16 @@ from aiohttp import ClientSession
 
 from ..const import (
     PROVIDER_BKW,
+    PROVIDER_INNOSTROM,
+    PROVIDER_AIL,
     PROVIDER_CKW,
     PROVIDER_EKZ,
     PROVIDER_GROUPE_E,
     PROVIDER_PRIMEO,
 )
 from .base import TariffProvider
+from .ail import AILProvider
+from .innostrom import PRODUCTS, InnoStromProvider
 from .bkw import BKWProvider
 from .ckw import CKWProvider
 from .ekz import EKZProvider
@@ -32,6 +36,8 @@ class TariffOption:
 
 
 PROVIDERS: dict[str, type[TariffProvider]] = {
+    PROVIDER_INNOSTROM: InnoStromProvider,
+    PROVIDER_AIL: AILProvider,
     PROVIDER_BKW: BKWProvider,
     PROVIDER_CKW: CKWProvider,
     PROVIDER_EKZ: EKZProvider,
@@ -40,6 +46,13 @@ PROVIDERS: dict[str, type[TariffProvider]] = {
 }
 
 TARIFF_OPTIONS: dict[str, TariffOption] = {
+    **{
+        key: TariffOption(key, PROVIDER_INNOSTROM, key, f"{utility} – {product}")
+        for key, (utility, product) in PRODUCTS.items()
+    },
+    "ail": TariffOption(
+        "ail", PROVIDER_AIL, "tiacqua", "AIL – Casa & PMI dinamica Tìacqua"
+    ),
     "bkw": TariffOption(
         "bkw",
         PROVIDER_BKW,
@@ -111,7 +124,14 @@ def create_provider(
     name: str,
     session: ClientSession,
     tariff_name: str | None = None,
+    *,
+    metering_code: str | None = None,
+    token: str | None = None,
 ) -> TariffProvider:
     """Create a configured provider instance."""
 
+    if name == PROVIDER_INNOSTROM:
+        if not token or not metering_code or tariff_name not in PRODUCTS:
+            raise ValueError("Missing InnoStrom credentials or invalid tariff")
+        return InnoStromProvider(session, tariff_name, metering_code, token)
     return get_provider(name)(session, tariff_name)

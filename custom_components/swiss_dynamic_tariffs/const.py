@@ -15,7 +15,7 @@ VERSION: Final = json.loads(
 DEFAULT_SCAN_INTERVAL: Final = 900
 REQUEST_TIMEOUT: Final = 30
 
-PLATFORMS: list[str] = ["sensor"]
+PLATFORMS: list[str] = ["sensor", "binary_sensor"]
 
 CURRENCY_PER_KWH = "CHF/kWh"
 FRONTEND_URL: Final = f"/{DOMAIN}/swiss-dynamic-tariffs.js"
@@ -34,6 +34,8 @@ CONF_PROVIDER: Final = "provider"
 CONF_TARIFF: Final = "tariff"
 CONF_API_URL: Final = "api_url"
 CONF_API_KEY: Final = "api_key"
+CONF_METERING_CODE: Final = "metering_code"
+SERVICE_CHEAPEST_WINDOW: Final = "cheapest_window"
 
 
 # Supported providers
@@ -43,6 +45,12 @@ PROVIDER_CKW: Final = "ckw"
 PROVIDER_EKZ: Final = "ekz"
 PROVIDER_GROUPE_E: Final = "groupe_e"
 PROVIDER_PRIMEO: Final = "primeo"
+PROVIDER_INNOSTROM: Final = "innostrom"
+PROVIDER_AIL: Final = "ail"
+INNOSTROM_API_URL: Final = (
+    "https://portal.dynamische-stromtarife.ch/api/v2/metering_code"
+)
+AIL_API_URL: Final = "https://www.ail.ch/privati/elettricita/prodotti/Tariffa-dinamica/tariffa-dinamica.html"
 BKW_API_URL: Final = "https://api.bkw.ch/api/dyntariffs/v1/tariffs/"
 CKW_API_URL: Final = (
     "https://e-ckw-public-data.de-c1.eu1.cloudhub.io/api/v1/"

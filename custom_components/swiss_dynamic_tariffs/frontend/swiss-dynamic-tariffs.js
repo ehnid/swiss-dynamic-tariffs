@@ -1,7 +1,7 @@
 const CARD_TAG = "swiss-dynamic-tariffs-card";
 const CARD_TYPE = `custom:${CARD_TAG}`;
 const STRATEGY_TYPE = "swiss-dynamic-tariffs";
-const FRONTEND_VERSION = "0.5.9";
+const FRONTEND_VERSION = "0.6.0";
 const DASHBOARD_PANEL_TAG = "swiss-dynamic-tariffs-panel";
 const PANEL_TAG = `swiss-dynamic-tariffs-panel-${FRONTEND_VERSION.replaceAll(
   ".",
@@ -76,7 +76,7 @@ const TEXT = {
       "Automatische Preisdiagramme für alle Tarifprognosen.",
     cardPickerName: "Swiss Dynamic Tariffs – Tarifprognose",
     cardPickerDescription:
-      "Interaktive Zeitleiste für aufgezeichnete und prognostizierte Viertelstundenpreise.",
+      "Interaktive Zeitleiste für aufgezeichnete und prognostizierte Tarifpreise.",
     strategyDescription:
       "Automatische Diagramme für aufgezeichnete und prognostizierte Tarifpreise.",
     noData: "Noch keine zukünftigen Tarifdaten verfügbar.",
@@ -92,13 +92,17 @@ const TEXT = {
     maximum: "Maximum",
     period: "Verfügbarer Zeitraum",
     until: "bis",
-    periods: "Viertelstunden",
+    periods: "Tarifperioden",
+    published: "Veröffentlicht",
+    fetched: "Abgerufen",
+    complete: "Morgen vollständig",
+    incomplete: "Morgen unvollständig",
     now: "Jetzt",
     today: "Heute",
     tomorrow: "Morgen",
     selectDay: "Tag auswählen",
     first: "Erster Wert",
-    showData: "Viertelstundenwerte anzeigen",
+    showData: "Tarifperioden anzeigen",
     time: "Zeitfenster",
     noForecasts:
       "Noch keine Tarifprognose gefunden. Richten Sie zuerst einen dynamischen Tarif ein.",
@@ -109,7 +113,7 @@ const TEXT = {
     dashboardDescription: "Automatic price charts for all tariff forecasts.",
     cardPickerName: "Swiss Dynamic Tariffs – Tariff forecast",
     cardPickerDescription:
-      "Interactive timeline for recorded and forecast quarter-hour prices.",
+      "Interactive timeline for recorded and forecast tariff prices.",
     strategyDescription:
       "Automatic charts for recorded and forecast tariff prices.",
     noData: "No future tariff data is available yet.",
@@ -125,13 +129,17 @@ const TEXT = {
     maximum: "Maximum",
     period: "Available period",
     until: "to",
-    periods: "quarter-hours",
+    periods: "periods",
+    published: "Published",
+    fetched: "Fetched",
+    complete: "Tomorrow complete",
+    incomplete: "Tomorrow incomplete",
     now: "Now",
     today: "Today",
     tomorrow: "Tomorrow",
     selectDay: "Select a day",
     first: "First value",
-    showData: "Show quarter-hour values",
+    showData: "Show tariff periods",
     time: "Time window",
     noForecasts: "No tariff forecast found yet. Set up a dynamic tariff first.",
   },
@@ -142,7 +150,7 @@ const TEXT = {
       "Graphiques automatiques pour toutes les prévisions tarifaires.",
     cardPickerName: "Swiss Dynamic Tariffs – Prévision tarifaire",
     cardPickerDescription:
-      "Graphique chronologique interactif des prix quart-horaires enregistrés et prévisionnels.",
+      "Graphique chronologique interactif des prix enregistrés et prévisionnels.",
     strategyDescription:
       "Graphiques automatiques des tarifs enregistrés et prévisionnels.",
     noData: "Aucune donnée tarifaire future n’est encore disponible.",
@@ -158,13 +166,17 @@ const TEXT = {
     maximum: "Maximum",
     period: "Période disponible",
     until: "à",
-    periods: "quarts d’heure",
+    periods: "périodes",
+    published: "Publication",
+    fetched: "Dernier relevé",
+    complete: "Demain complet",
+    incomplete: "Demain incomplet",
     now: "Maintenant",
     today: "Aujourd’hui",
     tomorrow: "Demain",
     selectDay: "Sélectionner un jour",
     first: "Première valeur",
-    showData: "Afficher les valeurs par quart d’heure",
+    showData: "Afficher les périodes tarifaires",
     time: "Plage horaire",
     noForecasts:
       "Aucune prévision tarifaire trouvée. Configurez d’abord un tarif dynamique.",
@@ -176,7 +188,7 @@ const TEXT = {
       "Grafici automatici per tutte le previsioni tariffarie.",
     cardPickerName: "Swiss Dynamic Tariffs – Previsione tariffaria",
     cardPickerDescription:
-      "Grafico temporale interattivo dei prezzi quartorari registrati e previsti.",
+      "Grafico temporale interattivo dei prezzi registrati e previsti.",
     strategyDescription:
       "Grafici automatici dei prezzi tariffari registrati e previsti.",
     noData: "Non sono ancora disponibili dati tariffari futuri.",
@@ -192,13 +204,17 @@ const TEXT = {
     maximum: "Massimo",
     period: "Periodo disponibile",
     until: "a",
-    periods: "quarti d’ora",
+    periods: "periodi",
+    published: "Pubblicazione",
+    fetched: "Ultimo recupero",
+    complete: "Domani completo",
+    incomplete: "Domani incompleto",
     now: "Adesso",
     today: "Oggi",
     tomorrow: "Domani",
     selectDay: "Seleziona il giorno",
     first: "Primo valore",
-    showData: "Mostra i valori ogni quarto d’ora",
+    showData: "Mostra i periodi tariffari",
     time: "Intervallo",
     noForecasts:
       "Nessuna previsione tariffaria trovata. Configura prima una tariffa dinamica.",
@@ -343,7 +359,11 @@ function parseHistoryPeriods(
       const events = historyEvents.get(component) || [];
       events.push({
         timestamp: updatedTime,
-        value: Number.isFinite(value) ? value : null,
+        // Only legacy states without boundaries can be held across slots.
+        value:
+          !attributes.start && !attributes.end && Number.isFinite(value)
+            ? value
+            : null,
       });
       historyEvents.set(component, events);
     }
@@ -521,6 +541,19 @@ function calendarDayDifference(startDateKey, endDateKey) {
   return Math.round(
     (toUtc(endDateKey) - toUtc(startDateKey)) / (24 * 60 * 60 * 1000),
   );
+}
+
+function periodsForDay(periods, dateKey, timeZone) {
+  // Clip for display only. The source and Recorder keep the exact overnight band.
+  const start = calendarDateStart(dateKey, timeZone);
+  const end = calendarDateStart(shiftCalendarDateKey(dateKey, 1), timeZone);
+  return periods
+    .filter((p) => p.startTime < end && p.endTime > start)
+    .map((p) => ({
+      ...p,
+      startTime: Math.max(start, p.startTime),
+      endTime: Math.min(end, p.endTime),
+    }));
 }
 
 function availableComponents(periods, configuredComponents) {
@@ -1009,9 +1042,7 @@ class SwissDynamicTariffsCard extends HTMLElement {
     ].sort((left, right) => left - right);
     const dayOptions = dayOffsets.map((offset) => {
       const dateKey = shiftCalendarDateKey(todayKey, offset);
-      const periods = allPeriods.filter(
-        (period) => calendarDateKey(period.startTime, timeZone) === dateKey,
-      );
+      const periods = periodsForDay(allPeriods, dateKey, timeZone);
       return {
         offset,
         dateKey,
@@ -1078,7 +1109,8 @@ class SwissDynamicTariffsCard extends HTMLElement {
     const activePeriod = primaryPeriods.find(
       (period) => period.startTime <= now && now < period.endTime,
     );
-    const headlinePeriod = activePeriod || primaryPeriods[0];
+    const headlinePeriod =
+      activePeriod || primaryPeriods.find((p) => p.startTime > now);
     const headlineLabel = activePeriod
       ? text.current
       : this._selectedDayOffset === 0
@@ -1096,7 +1128,19 @@ class SwissDynamicTariffsCard extends HTMLElement {
         ? period
         : selected,
     );
-    const coverageHours = (xMaximum - xMinimum) / 3_600_000;
+    const coverageHours =
+      periods.reduce((sum, p) => sum + p.endTime - p.startTime, 0) / 3_600_000;
+    const { published_at, fetched_at, tomorrow_available } = state.attributes;
+    const publication = [
+      published_at &&
+        text.published + " " + this._formatDateTime(Date.parse(published_at)),
+      fetched_at &&
+        text.fetched + " " + this._formatDateTime(Date.parse(fetched_at)),
+      typeof tomorrow_available === "boolean" &&
+        (tomorrow_available ? text.complete : text.incomplete),
+    ]
+      .filter(Boolean)
+      .join(" · ");
 
     const gridLines = yTicks
       .map((tick) => {
@@ -1193,10 +1237,14 @@ class SwissDynamicTariffsCard extends HTMLElement {
     const summary = [
       {
         label: headlineLabel,
-        value: `${this._formatPrice(
-          Number(headlinePeriod[primaryComponent.key]),
-        )} CHF/kWh`,
-        detail: this._formatTime(headlinePeriod.startTime),
+        value: headlinePeriod
+          ? `${this._formatPrice(
+              Number(headlinePeriod[primaryComponent.key]),
+            )} CHF/kWh`
+          : "–",
+        detail: headlinePeriod
+          ? this._formatTime(headlinePeriod.startTime)
+          : "–",
         icon: "mdi:flash",
       },
       {
@@ -1271,6 +1319,7 @@ class SwissDynamicTariffsCard extends HTMLElement {
               ${escapeHtml(text.until)}
               ${escapeHtml(this._formatDateTime(xMaximum))}
             </p>
+            <p>${escapeHtml(publication)}</p>
           </div>
           <ha-icon icon="mdi:chart-timeline-variant"></ha-icon>
         </div>
@@ -1431,17 +1480,14 @@ class SwissDynamicTariffsCard extends HTMLElement {
       model.xMinimum +
       ((clampedX - model.plot.left) / model.plotWidth) *
         (model.xMaximum - model.xMinimum);
-    const period =
-      model.periods.find(
-        (candidate) =>
-          candidate.startTime <= timestamp && timestamp < candidate.endTime,
-      ) ||
-      model.periods.reduce((selected, candidate) =>
-        Math.abs(candidate.startTime - timestamp) <
-        Math.abs(selected.startTime - timestamp)
-          ? candidate
-          : selected,
-      );
+    const period = model.periods.find(
+      (candidate) =>
+        candidate.startTime <= timestamp && timestamp < candidate.endTime,
+    );
+    if (!period) {
+      this._hideTooltip();
+      return;
+    }
     const lineX = model.xScale(period.startTime);
 
     hoverLine.setAttribute("x1", lineX);

@@ -9,7 +9,7 @@
 [![HACS](https://img.shields.io/badge/HACS-Custom-orange.svg)](https://hacs.xyz)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-Swiss Dynamic Tariffs brings quarter-hourly prices from supported Swiss energy
+Swiss Dynamic Tariffs brings time-varying prices from supported Swiss energy
 providers into Home Assistant. It creates translated sensors and a
 user-managed, interactive tariff dashboard without requiring YAML or an
 additional chart card.
@@ -34,30 +34,50 @@ planning.
 - Multiple tariff options from the same provider can be configured separately.
 - Current, next, minimum, maximum and average price sensors are created for
   every available price component.
-- A forecast sensor exposes every quarter-hour period published by the provider.
+- A forecast sensor exposes the original periods, including multi-hour bands.
 - The user-managed dashboard combines the complete provider-published window
   with Recorder values that are no longer available from the provider.
 - Day buttons cover every available forecast date, including data beyond
   24 hours.
 - The compact chart includes labelled axes, values on hover and an expandable
-  quarter-hour table.
+  tariff table.
 - Sensor and dashboard text is available in German, English, French and Italian.
 
 ## Supported tariffs
 
 These names are shown in the Home Assistant configuration flow:
 
-| Flow option                                    | Price components                          |
-| ---------------------------------------------- | ----------------------------------------- |
-| BKW – dynamische Einspeisevergütung            | Feed-in                                   |
-| CKW – Home Dynamic                             | Electricity, grid usage, grid, integrated |
-| CKW – Business Dynamic                         | Electricity, grid usage, grid, integrated |
-| Groupe E – Vario                               | Grid, integrated                          |
-| Primeo Energie – Netz dynamisch                | Electricity, grid usage, grid, integrated |
-| Primeo Energie – Netz dynamisch (AVAG)         | Electricity, grid usage, grid, integrated |
-| Primeo Energie – Netz dynamisch (ELAG)         | Electricity, grid usage, grid, integrated |
-| EKZ – Energie Dynamisch + Netz 400D            | Integrated                                |
-| EKZ Einsiedeln – Energie Dynamisch + Netz 400D | Integrated                                |
+| Flow option                                                      | Price components                          |
+| ---------------------------------------------------------------- | ----------------------------------------- |
+| BKW – dynamische Einspeisevergütung                              | Feed-in                                   |
+| CKW – Home Dynamic                                               | Electricity, grid usage, grid, integrated |
+| CKW – Business Dynamic                                           | Electricity, grid usage, grid, integrated |
+| Groupe E – Vario                                                 | Grid, integrated                          |
+| Primeo Energie – Netz dynamisch                                  | Electricity, grid usage, grid, integrated |
+| Primeo Energie – Netz dynamisch (AVAG)                           | Electricity, grid usage, grid, integrated |
+| Primeo Energie – Netz dynamisch (ELAG)                           | Electricity, grid usage, grid, integrated |
+| EKZ – Energie Dynamisch + Netz 400D                              | Integrated                                |
+| EKZ Einsiedeln – Energie Dynamisch + Netz 400D                   | Integrated                                |
+| Elektra Aettenschwil – Einheitstarif mit dynamischer Netznutzung | InnoStrom, contract-dependent             |
+| AEW – Classic Dynamic                                            | InnoStrom, contract-dependent             |
+| AEW – Power Dynamic                                              | InnoStrom, contract-dependent             |
+| Energie Thun – Netznutzung Haushalt dynamisch                    | InnoStrom, contract-dependent             |
+| EW Höfe – Höfner Stromnetz 400B Vario                            | InnoStrom, contract-dependent             |
+| IBB Brugg – BasisDynamisch                                       | InnoStrom, contract-dependent             |
+| AIL – Casa & PMI dinamica Tìacqua                                | Electricity, grid usage, integrated       |
+
+For [InnoStrom v2](https://portal.dynamische-stromtarife.ch/docs/apiv2), enter
+your metering code and customer token without the Bearer prefix. The server
+selects the actual contract by meter. The selected name labels the device.
+Each meter can be added once. Home Assistant prompts for a replacement token
+if access is rejected. These profiles require a utility that issues personal
+InnoStrom credentials. The API schema was tested with fixtures only.
+
+[AIL](https://www.ail.ch/privati/elettricita/prodotti/Tariffa-dinamica/tariffa-dinamica.html)
+uses its public Italian daily table. The published total includes Tìacqua
+and taxes, excluding VAT. The night band runs from 22:00 on the displayed
+date to 06:00 the following day. The dashboard splits it at midnight for
+display only. A changed table format can interrupt updates.
 
 No tariff is preselected. The user must explicitly choose the required
 provider/tariff combination.
@@ -91,23 +111,51 @@ HACS.
 
 For every price component supported by a tariff, the integration creates:
 
-| Sensor                      | Meaning                                                   |
-| --------------------------- | --------------------------------------------------------- |
-| Current                     | Price of the active quarter-hour period.                  |
-| Next                        | Price of the next published quarter-hour period.          |
-| Cheapest quarter-hour       | Lowest price among periods that have not ended.           |
-| Most expensive quarter-hour | Highest price among periods that have not ended.          |
-| Average                     | Average across all published periods that have not ended. |
+| Sensor                | Meaning                                                                 |
+| --------------------- | ----------------------------------------------------------------------- |
+| Current               | Price of the active period.                                             |
+| Next                  | Price of the next published period.                                     |
+| Cheapest period       | Lowest price among periods that have not ended.                         |
+| Most expensive period | Highest price among periods that have not ended.                        |
+| Average               | Average weighted by the full elapsed duration of each unexpired period. |
 
 One additional **Tariff forecast** sensor contains the complete period window
 currently published by the provider. This includes earlier periods of the
 current day when the provider still returns them:
 
 - its state is the total published duration in hours;
-- `prices` contains the quarter-hour periods;
+- `prices` contains the original tariff periods;
 - each period contains ISO 8601 `start` and `end` timestamps;
 - `available_from`, `available_until` and `period_count` summarize the range;
 - prices use CHF/kWh.
+
+The forecast also reports `source_url`, `tariff_name`, `fetched_at`,
+`published_at` (when supplied), `components`, distinct durations in
+`period_minutes`, `retained_until` for BKW and `vat_included` (null when unknown).
+The binary sensor and `tomorrow_available` indicate continuous period coverage
+of tomorrow in Switzerland. Individual components may have gaps.
+
+### Cheapest continuous window
+
+Call `swiss_dynamic_tariffs.cheapest_window` using your forecast sensor.
+Choose a component from the table below and a duration in whole minutes.
+Optional `earliest_start` and `latest_start` bound the **start** time and
+require ISO 8601 timestamps with an offset. The search starts no earlier
+than now. For example, in an automation action sequence:
+
+```yaml
+- action: swiss_dynamic_tariffs.cheapest_window
+  data:
+    entity_id: sensor.example_forecast
+    component: integrated
+    duration_minutes: 120
+  response_variable: plan
+```
+
+`plan.window` contains UTC `start` and `end`, `average_price`, `unit` and
+`component`. Check for null before using it. A gap or insufficient coverage
+can leave no valid window. Equal prices favour the earliest start. The
+action only calculates a plan and never switches devices.
 
 ### Price components
 
@@ -151,7 +199,7 @@ Each card provides:
 - a responsive tariff frame whose desktop maximum is 40% of the current screen
   width and which uses the full available width on phones;
 - a chart that scales with its tariff frame instead of using a fixed size;
-- today's recorded prices up to the current quarter-hour;
+- today's recorded prices up to the current period;
 - all currently published future periods;
 - one-click navigation through every available forecast day;
 - minimum, maximum and current/next values;
@@ -235,6 +283,7 @@ If only today and tomorrow are returned, no additional date can be displayed.
 - [Architecture](docs/architecture.md)
 - [Architecture decision: dashboard time series](docs/adr/0001-dashboard-time-series.md)
 - [Architecture decision: user-managed dashboard](docs/adr/0002-user-managed-dashboard.md)
+- [Architecture decision: published periods and planning](docs/adr/0003-published-periods.md)
 
 ## License
 
