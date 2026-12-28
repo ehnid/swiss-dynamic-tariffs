@@ -1,5 +1,5 @@
 -r requirements_dev.txt
-pytest-homeassistant-custom-component==0.13.348
-# Match Home Assistant 2026.7.4: the session-wide Bluetooth fixture patches
+pytest-homeassistant-custom-component==0.13.375
+# Match Home Assistant 2026.10.4: the session-wide Bluetooth fixture patches
 # habluetooth.util.recover_adapter, which was removed in habluetooth 10.0.0.
-habluetooth==6.26.5
+habluetooth==7.1.2
