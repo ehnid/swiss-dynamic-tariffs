@@ -139,6 +139,17 @@ card._render = () => { renderCount += 1; };
 card._bindDayNavigation();
 dayClick();
 const mobileDimensions = chartDimensions(360);
+for (const day of ["2026-01-20", "2026-03-29", "2026-10-25"]) {
+  const zone = "Europe/Zurich";
+  const from = calendarDateStart(day, zone);
+  const to = calendarDateStart(shiftCalendarDateKey(day, 1), zone);
+  const fmt = new Intl.DateTimeFormat("en-GB", { timeZone: zone, hour: "2-digit", minute: "2-digit" });
+  for (const compact of [true, false]) {
+    const ticks = timeTicks(from, to, compact, zone).map(t => fmt.format(t));
+    const expected = compact ? "00:00,06:00,12:00,18:00,00:00" : "00:00,03:00,06:00,09:00,12:00,15:00,18:00,21:00,00:00";
+    if (ticks.join(",") !== expected) throw Error(ticks.join(","));
+  }
+}
 const desktopDimensions = chartDimensions(768);
 const sharedPanel = new SwissDynamicTariffsPanel();
 const sharedCardA = {};
@@ -268,7 +279,7 @@ process.stdout.write(JSON.stringify({
         },
         "dashboardLayout": {
             "viewType": "panel",
-            "cardType": "custom:swiss-dynamic-tariffs-panel-0-6-3",
+            "cardType": "custom:swiss-dynamic-tariffs-panel-0-6-4",
         },
         "textKeysMatch": True,
         "localizedLegend": {

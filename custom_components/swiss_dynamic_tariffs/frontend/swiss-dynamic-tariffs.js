@@ -1,7 +1,7 @@
 const CARD_TAG = "swiss-dynamic-tariffs-card";
 const CARD_TYPE = `custom:${CARD_TAG}`;
 const STRATEGY_TYPE = "swiss-dynamic-tariffs";
-const FRONTEND_VERSION = "0.6.3";
+const FRONTEND_VERSION = "0.6.4";
 const DASHBOARD_PANEL_TAG = "swiss-dynamic-tariffs-panel";
 const PANEL_TAG = `swiss-dynamic-tariffs-panel-${FRONTEND_VERSION.replaceAll(
   ".",
@@ -665,11 +665,20 @@ function stepPath(periods, component, xScale, yScale) {
   return path.trim();
 }
 
-function timeTicks(minimum, maximum, count) {
-  return Array.from(
-    { length: count },
-    (_, index) => minimum + ((maximum - minimum) * index) / (count - 1),
-  );
+function timeTicks(minimum, maximum, compact, timeZone) {
+  // Walk real hours but align labels to the HA clock, even on 23/25-hour days.
+  const hour = new Intl.DateTimeFormat("en-GB", {
+    timeZone,
+    hour: "2-digit",
+    hourCycle: "h23",
+  });
+  const step = compact ? 6 : 3;
+  const start = calendarDateStart(calendarDateKey(minimum, timeZone), timeZone);
+  const ticks = [];
+  for (let t = start; t <= maximum; t += 60 * 60 * 1000) {
+    if (t >= minimum && Number(hour.format(t)) % step === 0) ticks.push(t);
+  }
+  return ticks.length ? ticks : [minimum];
 }
 
 function chartDimensions(measuredHostWidth) {
@@ -1100,7 +1109,7 @@ class SwissDynamicTariffsCard extends HTMLElement {
     const yScale = (value) =>
       plot.top + ((yMaximum - value) / (yMaximum - yMinimum)) * plotHeight;
     const yTicks = priceGridTicks(yMinimum, yMaximum);
-    const xTicks = timeTicks(xMinimum, xMaximum, compact ? 4 : 6);
+    const xTicks = timeTicks(xMinimum, xMaximum, compact, timeZone);
     const primaryComponent = components[0];
     const primaryPeriods = periods.filter((period) =>
       Number.isFinite(Number(period[primaryComponent.key])),

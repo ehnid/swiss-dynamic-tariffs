@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import logging
 from typing import Any
 
@@ -101,12 +102,15 @@ async def async_ensure_user_dashboard(
     *,
     force: bool = False,
 ) -> None:
-    """Create the tariff dashboard while preserving user-owned content.
+    """Serialize setup and manual repair of the shared dashboard."""
 
-    ``force`` only overrides the retained deletion marker. It deliberately
-    does not replace or edit an existing dashboard, so the options-flow repair
-    action remains safe for user-customized layouts.
-    """
+    lock = hass.data.setdefault(f"{DASHBOARD_STORAGE_KEY}_lock", asyncio.Lock())
+    async with lock:
+        await _async_provision_dashboard(hass, force=force)
+
+
+async def _async_provision_dashboard(hass: HomeAssistant, *, force: bool) -> None:
+    """Restore sidebar visibility on request without replacing user layouts."""
 
     marker_store = Store[dict[str, bool | int]](
         hass,
@@ -120,6 +124,10 @@ async def async_ensure_user_dashboard(
 
     existing = _matching_dashboard(collection.async_items())
     if existing is not None:
+        if force and not existing.get(CONF_SHOW_IN_SIDEBAR, False):
+            await collection.async_update_item(
+                existing[CONF_ID], {CONF_SHOW_IN_SIDEBAR: True}
+            )
         current_marker = {
             "provisioned": True,
             "layout_version": DASHBOARD_LAYOUT_VERSION,

@@ -63,6 +63,22 @@ async def test_dashboard_can_be_deleted_through_live_lovelace_collection(hass):
         await hass.data[LOVELACE_DATA].dashboards[DASHBOARD_URL_PATH].async_load(False)
     )
     assert config == _automatic_dashboard_config()
+    assert item["show_in_sidebar"] is True
+    await collection.async_update_item(item["id"], {"show_in_sidebar": False})
+    await async_ensure_user_dashboard(hass)
+    assert (
+        next(i for i in collection.async_items() if i["id"] == item["id"])[
+            "show_in_sidebar"
+        ]
+        is False
+    )
+    await async_ensure_user_dashboard(hass, force=True)
+    assert (
+        next(i for i in collection.async_items() if i["id"] == item["id"])[
+            "show_in_sidebar"
+        ]
+        is True
+    )
 
     await collection.async_delete_item(item["id"])
 

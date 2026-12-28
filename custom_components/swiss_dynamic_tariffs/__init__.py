@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import asyncio
 import logging
 from pathlib import Path
 
@@ -17,6 +16,7 @@ from .const import (
     CONF_PROVIDER,
     CONF_API_KEY,
     CONF_CREATE_DASHBOARD,
+    CONF_DASHBOARD_READY,
     CONF_METERING_CODE,
     CONF_TARIFF,
     DOMAIN,
@@ -68,6 +68,22 @@ async def async_setup_entry(
 
     hass.data.setdefault(DOMAIN, {})
 
+    # A setup request overrides a stale deletion marker once, including for
+    # opted-in 0.6.3 entries. Later restarts respect user changes again.
+    if entry.data.get(CONF_CREATE_DASHBOARD, True):
+        requested = entry.data.get(CONF_CREATE_DASHBOARD, False) and not entry.data.get(
+            CONF_DASHBOARD_READY, False
+        )
+        try:
+            await async_ensure_user_dashboard(hass, force=requested)
+        except Exception:
+            _LOGGER.exception("Unable to create the user-managed tariff dashboard")
+        else:
+            if requested:
+                hass.config_entries.async_update_entry(
+                    entry, data={**entry.data, CONF_DASHBOARD_READY: True}
+                )
+
     provider_name = entry.data.get(CONF_PROVIDER, PROVIDER_BKW)
     tariff_name = entry.data.get(CONF_TARIFF)
 
@@ -88,16 +104,6 @@ async def async_setup_entry(
     )
 
     await coordinator.async_config_entry_first_refresh()
-
-    # Older entries provisioned a shared dashboard automatically. Concurrent
-    # entries must not both create it before the first layout has been saved.
-    if entry.data.get(CONF_CREATE_DASHBOARD, True):
-        lock = hass.data.setdefault(f"{DOMAIN}_dashboard_lock", asyncio.Lock())
-        async with lock:
-            try:
-                await async_ensure_user_dashboard(hass)
-            except Exception:
-                _LOGGER.exception("Unable to create the user-managed tariff dashboard")
 
     hass.data[DOMAIN][entry.entry_id] = coordinator
 

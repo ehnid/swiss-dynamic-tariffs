@@ -38,7 +38,7 @@
       },
       "dashboard": {
         "title": "Créer ou restaurer le tableau de bord",
-        "description": "Crée le tableau de bord Swiss Dynamic Tariffs s’il est absent. Un tableau de bord existant et vos personnalisations restent inchangés."
+        "description": "Crée le tableau de bord Swiss Dynamic Tariffs si nécessaire et l’affiche dans la barre latérale. Votre mise en page est conservée."
       }
     },
     "error": {

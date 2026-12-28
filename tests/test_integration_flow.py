@@ -5,9 +5,50 @@ from custom_components.swiss_dynamic_tariffs.const import (
     VERSION,
 )
 from homeassistant.config_entries import ConfigEntryState
+from homeassistant.setup import async_setup_component
+from homeassistant.components.lovelace.const import LOVELACE_DATA
+from pytest_homeassistant_custom_component.common import MockConfigEntry
 from unittest.mock import AsyncMock, Mock, patch
 
 import pytest
+
+
+@pytest.mark.asyncio
+async def test_dashboard_before_provider_refresh(hass):
+    """A pending setup overrides a stale marker just once, even offline."""
+    from custom_components.swiss_dynamic_tariffs.const import DASHBOARD_URL_PATH
+    from custom_components.swiss_dynamic_tariffs.dashboard import (
+        _active_dashboards_collection,
+    )
+
+    assert await async_setup_component(hass, "lovelace", {"lovelace": {}})
+    entry = MockConfigEntry(
+        domain=DOMAIN, data={"provider": "bkw", "create_dashboard": True}
+    )
+    entry.add_to_hass(hass)
+    collection = _active_dashboards_collection(hass)
+    assert collection is not None
+    await swiss_dynamic_tariffs.async_ensure_user_dashboard(hass)
+    item = next(
+        i for i in collection.async_items() if i["url_path"] == DASHBOARD_URL_PATH
+    )
+    await collection.async_delete_item(item["id"])
+    with patch.object(
+        swiss_dynamic_tariffs.SwissDynamicTariffsCoordinator,
+        "async_config_entry_first_refresh",
+        side_effect=RuntimeError("offline"),
+    ):
+        with pytest.raises(RuntimeError, match="offline"):
+            await swiss_dynamic_tariffs.async_setup_entry(hass, entry)
+        assert entry.data["dashboard_ready"]
+        item = next(
+            i for i in collection.async_items() if i["url_path"] == DASHBOARD_URL_PATH
+        )
+        assert item["show_in_sidebar"]
+        await collection.async_delete_item(item["id"])
+        with pytest.raises(RuntimeError, match="offline"):
+            await swiss_dynamic_tariffs.async_setup_entry(hass, entry)
+        assert DASHBOARD_URL_PATH not in hass.data[LOVELACE_DATA].dashboards
 
 
 @pytest.mark.asyncio
@@ -81,7 +122,7 @@ async def test_setup_entry(hass, create_dashboard):
     if create_dashboard is False:
         ensure_dashboard.assert_not_awaited()
     else:
-        ensure_dashboard.assert_awaited_once_with(hass)
+        ensure_dashboard.assert_awaited_once_with(hass, force=create_dashboard is True)
 
 
 @pytest.mark.asyncio

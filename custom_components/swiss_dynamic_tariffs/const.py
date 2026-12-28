@@ -32,6 +32,7 @@ DASHBOARD_LAYOUT_VERSION: Final = 2
 
 CONF_PROVIDER: Final = "provider"
 CONF_CREATE_DASHBOARD: Final = "create_dashboard"
+CONF_DASHBOARD_READY: Final = "dashboard_ready"
 CONF_TARIFF: Final = "tariff"
 CONF_API_URL: Final = "api_url"
 CONF_API_KEY: Final = "api_key"

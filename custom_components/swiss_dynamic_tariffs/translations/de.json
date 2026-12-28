@@ -38,7 +38,7 @@
       },
       "dashboard": {
         "title": "Dashboard erstellen oder wiederherstellen",
-        "description": "Erstellt das Dashboard für Swiss Dynamic Tariffs, falls es fehlt. Ein bestehendes Dashboard und Ihre Anpassungen bleiben unverändert."
+        "description": "Erstellt das Dashboard für Swiss Dynamic Tariffs, falls es fehlt, und zeigt es in der Seitenleiste an. Ihr Layout bleibt erhalten."
       }
     },
     "error": {

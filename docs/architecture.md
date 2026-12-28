@@ -129,8 +129,11 @@ dashboard layout.
 
 ## Dashboard ownership
 
-The setup form stores the sidebar dashboard choice per tariff. After the first
-successful refresh, opted-in entries and legacy entries without a preference
+The setup form stores the sidebar dashboard choice per tariff. Before fetching
+prices, entries with an explicit opt-in restore the dashboard and sidebar
+visibility once. A successful request sets `dashboard_ready` on that entry.
+This includes opted-in v0.6.3 entries. Subsequent loads and legacy entries
+without a preference respect the deletion marker. Setup and manual repair
 share a lock while provisioning the same dashboard. Opting out does not remove
 an existing dashboard or exclude a tariff from the shared view.
 
@@ -146,7 +149,9 @@ deletion is treated as intentional and the dashboard is not recreated. A
 missing dashboard with a legacy marker is recreated once during layout
 migration; this repairs installations where users removed the strategy-based
 dashboard after it failed to load. Existing matching dashboards are adopted
-without modifying their metadata or user-edited content.
+without changing their layout. Explicit setup and repair can enable sidebar
+visibility. The chart uses three- or six-hour ticks aligned to local clock
+hours in the Home Assistant time zone, including on daylight saving transitions.
 The dashboard configuration contains a normal panel view with the stable
 `custom:swiss-dynamic-tariffs-panel` card; tariff entities remain dynamically
 discovered at render time.

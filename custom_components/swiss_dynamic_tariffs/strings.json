@@ -38,7 +38,7 @@
       },
       "dashboard": {
         "title": "Create or restore dashboard",
-        "description": "Creates the Swiss Dynamic Tariffs dashboard if it is missing. An existing dashboard and your customizations remain unchanged."
+        "description": "Creates the Swiss Dynamic Tariffs dashboard if missing and shows it in the sidebar. Your layout is preserved."
       }
     },
     "error": {

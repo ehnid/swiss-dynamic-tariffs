@@ -55,10 +55,13 @@ window of a specified duration within the available data.
 During setup, choose whether to create a shared dashboard and show it in
 the sidebar. Price sensors and their history work either way. The dashboard can
 be reordered, renamed, hidden from the sidebar or deleted under
-**Settings → Dashboards**. A deleted dashboard is not recreated automatically.
+**Settings → Dashboards**. Setup runs before the first price request.
+Entries with dashboard creation enabled in v0.6.3 restore the sidebar dashboard
+once on upgrade. Later restarts respect deletions. Chart labels use three-hour
+intervals on wide displays and six-hour intervals on compact displays.
 To restore or initially create it, open **Settings → Devices & services → Swiss
 Dynamic Tariffs → Configure**, select **Create or restore dashboard**, and
-confirm. Existing dashboard content is never overwritten.
+confirm. This also shows a hidden dashboard without overwriting its layout.
 
 The dashboard provides:
 

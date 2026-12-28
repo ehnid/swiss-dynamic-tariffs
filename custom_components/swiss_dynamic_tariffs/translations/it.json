@@ -38,7 +38,7 @@
       },
       "dashboard": {
         "title": "Crea o ripristina la dashboard",
-        "description": "Crea la dashboard Swiss Dynamic Tariffs se non è presente. Una dashboard esistente e le relative personalizzazioni rimangono invariate."
+        "description": "Crea la dashboard Swiss Dynamic Tariffs se manca e la mostra nella barra laterale. La disposizione delle schede viene mantenuta."
       }
     },
     "error": {

@@ -186,8 +186,12 @@ Tariffs → Entities** and select a current price sensor for its recorded
 history. Under **Developer tools → States**, inspect the **Tariff forecast**
 sensor's `prices` attribute for published intervals and prices.
 
-The integration creates this dashboard only once. If a user deletes it, the
-integration respects that decision and does not recreate it after a restart.
+With the checkbox enabled, setup creates or shows the dashboard before
+the first price request. Entries that opted in on v0.6.3 repeat this step
+once on upgrade, even if the dashboard was hidden or deleted. Subsequent
+restarts respect deletions and sidebar changes. The time axis uses three-hour
+labels on wide charts and six-hour labels on compact charts in the Home
+Assistant time zone.
 An unchanged strategy-only dashboard created by version 0.5.6 is migrated to
 the regular bundled panel card automatically during the next restart. A legacy
 provisioning marker also repairs a missing old dashboard once. User-edited
@@ -196,8 +200,8 @@ dashboard content is never replaced.
 To create or restore the dashboard at any time, open **Settings → Devices &
 services → Swiss Dynamic Tariffs → Configure**, choose **Create or restore
 dashboard**, and confirm. The same action is available on every configured
-tariff entry. It creates only a missing dashboard and never overwrites an
-existing one. Manual creation with the **Swiss Dynamic Tariffs** Community
+tariff entry. It also shows a hidden dashboard in the sidebar without changing
+its layout. Manual creation with the **Swiss Dynamic Tariffs** Community
 strategy remains available under **Settings → Dashboards → Add dashboard**.
 
 Each card provides:
