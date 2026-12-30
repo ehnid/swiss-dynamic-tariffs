@@ -29,6 +29,31 @@ def test_provider_lookup():
     assert get_provider("primeo") is PrimeoProvider
 
 
+def test_manual_dashboard_instructions() -> None:
+    """All setup languages explain the optional dashboard without a checkbox."""
+    root = Path(__file__).parents[1] / "custom_components" / "swiss_dynamic_tariffs"
+    for language, action, sidebar in (
+        ("de", "Dashboard hinzufügen", "Seitenleiste"),
+        ("en", "Add dashboard", "sidebar"),
+        ("fr", "Ajouter un tableau de bord", "barre latérale"),
+        ("it", "Aggiungi plancia", "barra laterale"),
+    ):
+        file = root / "translations" / f"{language}.json"
+        translation = json.loads(file.read_text(encoding="utf-8"))
+        step = translation["config"]["step"]["user"]
+        assert set(step["data"]) == {"provider"}
+        assert "options" not in translation
+        for phrase in (action, "Swiss Dynamic Tariffs", sidebar):
+            assert phrase in step["description"]
+        if language == "en":
+            assert (
+                step
+                == json.loads((root / "strings.json").read_text(encoding="utf-8"))[
+                    "config"
+                ]["step"]["user"]
+            )
+
+
 def test_all_options_are_translated() -> None:
     root = Path(__file__).parents[1] / "custom_components" / "swiss_dynamic_tariffs"
     for file in (root / "translations").glob("*.json"):

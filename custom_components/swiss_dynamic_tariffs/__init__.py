@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import logging
 from pathlib import Path
 
 from homeassistant.components import frontend as ha_frontend
@@ -15,8 +14,6 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from .const import (
     CONF_PROVIDER,
     CONF_API_KEY,
-    CONF_CREATE_DASHBOARD,
-    CONF_DASHBOARD_READY,
     CONF_METERING_CODE,
     CONF_TARIFF,
     DOMAIN,
@@ -25,12 +22,10 @@ from .const import (
     PROVIDER_BKW,
     VERSION,
 )
-from .dashboard import async_ensure_user_dashboard
 from .coordinator import SwissDynamicTariffsCoordinator
 from .providers.registry import create_provider
 from .window import register_window_service
 
-_LOGGER = logging.getLogger(__name__)
 
 CONFIG_SCHEMA = cv.empty_config_schema(DOMAIN)
 
@@ -67,22 +62,6 @@ async def async_setup_entry(
     """Set up Swiss Dynamic Tariffs from a config entry."""
 
     hass.data.setdefault(DOMAIN, {})
-
-    # A setup request overrides a stale deletion marker once, including for
-    # opted-in 0.6.3 entries. Later restarts respect user changes again.
-    if entry.data.get(CONF_CREATE_DASHBOARD, True):
-        requested = entry.data.get(CONF_CREATE_DASHBOARD, False) and not entry.data.get(
-            CONF_DASHBOARD_READY, False
-        )
-        try:
-            await async_ensure_user_dashboard(hass, force=requested)
-        except Exception:
-            _LOGGER.exception("Unable to create the user-managed tariff dashboard")
-        else:
-            if requested:
-                hass.config_entries.async_update_entry(
-                    entry, data={**entry.data, CONF_DASHBOARD_READY: True}
-                )
 
     provider_name = entry.data.get(CONF_PROVIDER, PROVIDER_BKW)
     tariff_name = entry.data.get(CONF_TARIFF)

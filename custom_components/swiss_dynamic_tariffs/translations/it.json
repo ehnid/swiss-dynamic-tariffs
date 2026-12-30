@@ -3,10 +3,9 @@
     "step": {
       "user": {
         "title": "Swiss Dynamic Tariffs",
-        "description": "Seleziona il fornitore di energia e la tariffa.",
+        "description": "Seleziona il fornitore di energia e la tariffa.\n\nPlancia facoltativa: dopo la configurazione, apri **Impostazioni → Plance → Aggiungi plancia**. Seleziona **Swiss Dynamic Tariffs**, attiva **Mostra nella barra laterale** e salva.",
         "data": {
-          "provider": "Fornitore e tariffa",
-          "create_dashboard": "Crea una plancia condivisa e mostrala nella barra laterale"
+          "provider": "Fornitore e tariffa"
         }
       },
       "credentials": {
@@ -26,23 +25,6 @@
       "invalid_auth": "Verificare punto di misura e token.",
       "cannot_connect": "InnoStrom non raggiungibile.",
       "invalid_data": "Dati tariffari non validi."
-    }
-  },
-  "options": {
-    "step": {
-      "init": {
-        "title": "Manutenzione",
-        "menu_options": {
-          "dashboard": "Crea o ripristina la dashboard"
-        }
-      },
-      "dashboard": {
-        "title": "Crea o ripristina la dashboard",
-        "description": "Crea la dashboard Swiss Dynamic Tariffs se manca e la mostra nella barra laterale. La disposizione delle schede viene mantenuta."
-      }
-    },
-    "error": {
-      "dashboard_creation_failed": "Impossibile creare la dashboard. Controlla il registro di Home Assistant e riprova."
     }
   },
   "entity": {

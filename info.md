@@ -52,16 +52,16 @@ A binary sensor reports complete coverage of tomorrow. The
 `swiss_dynamic_tariffs.cheapest_window` action finds a continuous low-price
 window of a specified duration within the available data.
 
-During setup, choose whether to create a shared dashboard and show it in
-the sidebar. Price sensors and their history work either way. The dashboard can
-be reordered, renamed, hidden from the sidebar or deleted under
-**Settings → Dashboards**. Setup runs before the first price request.
-Entries with dashboard creation enabled in v0.6.3 restore the sidebar dashboard
-once on upgrade. Later restarts respect deletions. Chart labels use three-hour
-intervals on wide displays and six-hour intervals on compact displays.
-To restore or initially create it, open **Settings → Devices & services → Swiss
-Dynamic Tariffs → Configure**, select **Create or restore dashboard**, and
-confirm. This also shows a hidden dashboard without overwriting its layout.
+To add the optional dashboard after setting up a tariff:
+
+1. Open **Settings → Dashboards → Add dashboard**.
+2. Choose **Swiss Dynamic Tariffs** from the Community dashboards.
+3. Enter a title, enable **Add to sidebar** and save.
+
+The dashboard uses the bundled `custom:swiss-dynamic-tariffs` strategy.
+If you already have a dashboard, keep using it. To show it in the sidebar,
+edit it under **Settings → Dashboards** and enable **Add to sidebar**.
+The integration leaves existing layouts, visibility and deleted dashboards alone.
 
 The dashboard provides:
 

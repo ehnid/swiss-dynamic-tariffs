@@ -1,6 +1,6 @@
 # ADR 0002: Provision a user-managed dashboard once
 
-- **Status:** Accepted
+- **Status:** Superseded by [ADR 0003](0003-manual-dashboard.md)
 - **Date:** 2026-07-30
 - **Scope:** Dashboard ownership, lifecycle and Home Assistant registration
 

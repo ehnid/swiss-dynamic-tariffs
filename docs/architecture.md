@@ -129,55 +129,11 @@ dashboard layout.
 
 ## Dashboard ownership
 
-The setup form stores the sidebar dashboard choice per tariff. Before fetching
-prices, entries with an explicit opt-in restore the dashboard and sidebar
-visibility once. A successful request sets `dashboard_ready` on that entry.
-This includes opted-in v0.6.3 entries. Subsequent loads and legacy entries
-without a preference respect the deletion marker. Setup and manual repair
-share a lock while provisioning the same dashboard. Opting out does not remove
-an existing dashboard or exclude a tariff from the shared view.
-
-`dashboard.py` provisions one Lovelace storage dashboard through Home
-Assistant's active `DashboardsCollection`. Because the same collection backs
-the dashboard settings UI, the created item behaves like a user-created
-dashboard: title, icon, sidebar visibility and ordering can be changed, and the
-dashboard can be deleted.
-
-A small integration-owned storage marker records successful initial
-provisioning. If a current-layout marker exists but the dashboard does not,
-deletion is treated as intentional and the dashboard is not recreated. A
-missing dashboard with a legacy marker is recreated once during layout
-migration; this repairs installations where users removed the strategy-based
-dashboard after it failed to load. Existing matching dashboards are adopted
-without changing their layout. Explicit setup and repair can enable sidebar
-visibility. The chart uses three- or six-hour ticks aligned to local clock
-hours in the Home Assistant time zone, including on daylight saving transitions.
-The dashboard configuration contains a normal panel view with the stable
-`custom:swiss-dynamic-tariffs-panel` card; tariff entities remain dynamically
-discovered at render time.
-
-The config-entry options flow exposes an explicit dashboard repair action. It
-calls the same provisioning function with permission to ignore a current
-deletion marker, but the existing-dashboard guard remains in force. The action
-can therefore restore a missing dashboard without overwriting user content.
-It completes with empty option data because it performs an immediate action;
-this also avoids relying on version-dependent config-entry injection into
-Home Assistant's `OptionsFlow`.
-
-Releases through 0.5.6 stored only the
-`custom:swiss-dynamic-tariffs` strategy. A layout version in the provisioning
-marker migrates that exact integration-created configuration to the stable
-card. Any other configuration is treated as user-edited and is not changed.
-
-Home Assistant currently exposes storage-dashboard creation through its
-WebSocket collection but not as a public Python helper. The integration obtains
-the already-loaded collection from the registered list command. It must not
-open a second collection on the same storage file, because that would bypass
-the live listeners responsible for immediate UI updates and later deletion.
-
-See
-[ADR 0002: User-managed dashboard lifecycle](adr/0002-user-managed-dashboard.md)
-for the ownership and deletion rationale.
+The setup form explains how to add the optional Community dashboard in
+Home Assistant. The integration registers the bundled frontend module and
+does not manage Lovelace storage, dashboard visibility or deletion. Legacy
+entry fields and provisioning markers are ignored. See
+[ADR 0003](adr/0003-manual-dashboard.md).
 
 ## Frontend data flow
 
@@ -234,9 +190,7 @@ Today and tomorrow are always available as navigation choices. Additional
 buttons are created for every further date present in the provider data; there
 is no hard-coded 24-hour forecast limit.
 
-The automatically provisioned dashboard stores a stable responsive overview
-card directly in a panel-layout view. The optional Community strategy generates
-the same layout for manually created dashboards. The overview caps each
+The Community strategy generates a panel view. The overview caps each
 complete tariff card—not just its SVG—at 40% of
 `window.screen.width` on desktop. The limit therefore follows the user's screen,
 not the width of the Home Assistant content frame. On the 1920 × 1080 reference
@@ -299,7 +253,7 @@ query-string cache key is read from `manifest.json`, so every integration
 version loads a matching frontend bundle.
 
 The strategy's responsive overview and its internal card also use component
-names derived from that version. The automatically stored dashboard references
+names derived from that version. Dashboards created by older releases reference
 a separate stable overview tag, preventing Lovelace strategy-registration
 timing from blocking the complete dashboard. Browsers cannot redefine an
 existing custom element, so versioning the internal elements prevents a Home

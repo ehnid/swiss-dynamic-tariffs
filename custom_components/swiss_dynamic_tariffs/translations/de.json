@@ -3,10 +3,9 @@
     "step": {
       "user": {
         "title": "Swiss Dynamic Tariffs",
-        "description": "Wählen Sie Ihren Energieversorger und Tarif aus.",
+        "description": "Wählen Sie Ihren Energieversorger und Tarif aus.\n\nOptionales Dashboard: Öffnen Sie nach der Einrichtung **Einstellungen → Dashboards → Dashboard hinzufügen**. Wählen Sie **Swiss Dynamic Tariffs**, aktivieren Sie **In der Seitenleiste anzeigen** und speichern Sie das Dashboard.",
         "data": {
-          "provider": "Anbieter und Tarif",
-          "create_dashboard": "Gemeinsames Dashboard erstellen und links in der Seitenleiste anzeigen"
+          "provider": "Anbieter und Tarif"
         }
       },
       "credentials": {
@@ -26,23 +25,6 @@
       "invalid_auth": "Messpunkt und Token prüfen.",
       "cannot_connect": "InnoStrom ist nicht erreichbar.",
       "invalid_data": "Ungültige Tarifdaten."
-    }
-  },
-  "options": {
-    "step": {
-      "init": {
-        "title": "Wartung",
-        "menu_options": {
-          "dashboard": "Dashboard erstellen oder wiederherstellen"
-        }
-      },
-      "dashboard": {
-        "title": "Dashboard erstellen oder wiederherstellen",
-        "description": "Erstellt das Dashboard für Swiss Dynamic Tariffs, falls es fehlt, und zeigt es in der Seitenleiste an. Ihr Layout bleibt erhalten."
-      }
-    },
-    "error": {
-      "dashboard_creation_failed": "Das Dashboard konnte nicht erstellt werden. Prüfen Sie das Home-Assistant-Protokoll und versuchen Sie es erneut."
     }
   },
   "entity": {

@@ -3,10 +3,9 @@
     "step": {
       "user": {
         "title": "Swiss Dynamic Tariffs",
-        "description": "Sélectionnez votre fournisseur d’énergie et votre tarif.",
+        "description": "Sélectionnez votre fournisseur d’énergie et votre tarif.\n\nTableau de bord facultatif : après la configuration, ouvrez **Paramètres → Tableaux de bord → Ajouter un tableau de bord**. Sélectionnez **Swiss Dynamic Tariffs**, activez **Afficher dans la barre latérale** et enregistrez.",
         "data": {
-          "provider": "Fournisseur et tarif",
-          "create_dashboard": "Créer un tableau de bord partagé et l’afficher dans la barre latérale"
+          "provider": "Fournisseur et tarif"
         }
       },
       "credentials": {
@@ -26,23 +25,6 @@
       "invalid_auth": "Vérifiez le point de mesure et le jeton.",
       "cannot_connect": "InnoStrom est inaccessible.",
       "invalid_data": "Données tarifaires incorrectes."
-    }
-  },
-  "options": {
-    "step": {
-      "init": {
-        "title": "Maintenance",
-        "menu_options": {
-          "dashboard": "Créer ou restaurer le tableau de bord"
-        }
-      },
-      "dashboard": {
-        "title": "Créer ou restaurer le tableau de bord",
-        "description": "Crée le tableau de bord Swiss Dynamic Tariffs si nécessaire et l’affiche dans la barre latérale. Votre mise en page est conservée."
-      }
-    },
-    "error": {
-      "dashboard_creation_failed": "Le tableau de bord n’a pas pu être créé. Consultez le journal de Home Assistant et réessayez."
     }
   },
   "entity": {

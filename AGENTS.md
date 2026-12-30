@@ -30,7 +30,7 @@ The integration uses an extensible provider system:
 - `providers/registry.py` maps configuration-flow options to providers.
 - `coordinator.py` refreshes and caches normalized data.
 - `sensor.py` exposes current, statistical and forecast entities.
-- `frontend/swiss-dynamic-tariffs.js` renders the automatic sidebar dashboard.
+- `frontend/swiss-dynamic-tariffs.js` registers the optional dashboard strategy and tariff cards.
 
 `models.py` owns shared data contracts such as `TariffPeriod`. The dashboard's
 history/forecast merge is documented in

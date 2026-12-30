@@ -173,36 +173,24 @@ stable, while users may rename entity IDs normally.
 
 ## Dashboard
 
-During setup, choose whether to create a shared **Swiss Dynamic Tariffs**
-dashboard and show it in the sidebar. This option is on by default. Turning
-it off leaves any existing dashboard unchanged. A new dashboard appears
-under **Settings → Dashboards**, where users can change its title, icon,
-visibility and order or delete it. Its stored layout uses a regular bundled
-card rather than depending on Lovelace strategy registration, and it contains
-one tariff frame for every configured forecast.
+To add the optional dashboard after setting up a tariff:
+
+1. Open **Settings → Dashboards → Add dashboard**.
+2. Choose **Swiss Dynamic Tariffs** from the Community dashboards.
+3. Enter a title, enable **Add to sidebar** and save.
+
+The dashboard uses the bundled `custom:swiss-dynamic-tariffs` strategy.
+If you already have a dashboard, keep using it. To show it in the sidebar,
+edit it under **Settings → Dashboards** and enable **Add to sidebar**.
+The integration leaves existing layouts, visibility and deleted dashboards alone.
 
 Without a dashboard, open **Settings → Devices & services → Swiss Dynamic
 Tariffs → Entities** and select a current price sensor for its recorded
 history. Under **Developer tools → States**, inspect the **Tariff forecast**
 sensor's `prices` attribute for published intervals and prices.
 
-With the checkbox enabled, setup creates or shows the dashboard before
-the first price request. Entries that opted in on v0.6.3 repeat this step
-once on upgrade, even if the dashboard was hidden or deleted. Subsequent
-restarts respect deletions and sidebar changes. The time axis uses three-hour
-labels on wide charts and six-hour labels on compact charts in the Home
-Assistant time zone.
-An unchanged strategy-only dashboard created by version 0.5.6 is migrated to
-the regular bundled panel card automatically during the next restart. A legacy
-provisioning marker also repairs a missing old dashboard once. User-edited
-dashboard content is never replaced.
-
-To create or restore the dashboard at any time, open **Settings → Devices &
-services → Swiss Dynamic Tariffs → Configure**, choose **Create or restore
-dashboard**, and confirm. The same action is available on every configured
-tariff entry. It also shows a hidden dashboard in the sidebar without changing
-its layout. Manual creation with the **Swiss Dynamic Tariffs** Community
-strategy remains available under **Settings → Dashboards → Add dashboard**.
+The time axis uses three-hour labels on wide charts and six-hour labels
+on compact charts in the Home Assistant time zone.
 
 Each card provides:
 
@@ -292,7 +280,7 @@ If only today and tomorrow are returned, no additional date can be displayed.
 - [Contributing](CONTRIBUTING.md)
 - [Architecture](docs/architecture.md)
 - [Architecture decision: dashboard time series](docs/adr/0001-dashboard-time-series.md)
-- [Architecture decision: user-managed dashboard](docs/adr/0002-user-managed-dashboard.md)
+- [Architecture decision: manual dashboard setup](docs/adr/0003-manual-dashboard.md)
 - [Architecture decision: published periods and planning](docs/adr/0003-published-periods.md)
 
 ## License

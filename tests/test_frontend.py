@@ -40,6 +40,7 @@ def test_frontend_and_panel_versions_match_manifest():
         in source
     )
     assert ".grid-line.zero-line" in source
+    assert 'https://github.com/ehnid/swiss-dynamic-tariffs#dashboard"' in source
 
 
 def test_legacy_history_is_reconstructed_on_quarter_hour_grid(tmp_path):
@@ -279,7 +280,7 @@ process.stdout.write(JSON.stringify({
         },
         "dashboardLayout": {
             "viewType": "panel",
-            "cardType": "custom:swiss-dynamic-tariffs-panel-0-6-4",
+            "cardType": "custom:swiss-dynamic-tariffs-panel-0-6-5",
         },
         "textKeysMatch": True,
         "localizedLegend": {

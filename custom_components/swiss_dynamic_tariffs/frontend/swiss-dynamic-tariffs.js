@@ -1,7 +1,7 @@
 const CARD_TAG = "swiss-dynamic-tariffs-card";
 const CARD_TYPE = `custom:${CARD_TAG}`;
 const STRATEGY_TYPE = "swiss-dynamic-tariffs";
-const FRONTEND_VERSION = "0.6.4";
+const FRONTEND_VERSION = "0.6.5";
 const DASHBOARD_PANEL_TAG = "swiss-dynamic-tariffs-panel";
 const PANEL_TAG = `swiss-dynamic-tariffs-panel-${FRONTEND_VERSION.replaceAll(
   ".",
@@ -2271,7 +2271,7 @@ class SwissDynamicTariffsPanel extends HTMLElement {
   }
 }
 
-// The automatically provisioned dashboard stores a stable card type instead
+// Dashboards created by earlier releases store a stable card type instead
 // of a Community strategy. A separate subclass is required because the Custom
 // Elements registry permits one constructor to be registered under one name.
 class SwissDynamicTariffsAutomaticPanel extends SwissDynamicTariffsPanel {}
@@ -2426,6 +2426,6 @@ if (
     name: "Swiss Dynamic Tariffs",
     description: registrationText.strategyDescription,
     documentationURL:
-      "https://github.com/ehnid/swiss-dynamic-tariffs#dashboard-visualization",
+      "https://github.com/ehnid/swiss-dynamic-tariffs#dashboard",
   });
 }

@@ -3,10 +3,9 @@
     "step": {
       "user": {
         "title": "Swiss Dynamic Tariffs",
-        "description": "Select your energy provider and tariff.",
+        "description": "Select your energy provider and tariff.\n\nOptional dashboard: After setup, open **Settings → Dashboards → Add dashboard**. Choose **Swiss Dynamic Tariffs**, enable **Add to sidebar** and save the dashboard.",
         "data": {
-          "provider": "Provider and tariff",
-          "create_dashboard": "Create a shared dashboard and show it in the sidebar"
+          "provider": "Provider and tariff"
         }
       },
       "credentials": {
@@ -26,23 +25,6 @@
       "invalid_auth": "Check metering code and token.",
       "cannot_connect": "InnoStrom is unreachable.",
       "invalid_data": "Invalid tariff data."
-    }
-  },
-  "options": {
-    "step": {
-      "init": {
-        "title": "Maintenance",
-        "menu_options": {
-          "dashboard": "Create or restore dashboard"
-        }
-      },
-      "dashboard": {
-        "title": "Create or restore dashboard",
-        "description": "Creates the Swiss Dynamic Tariffs dashboard if missing and shows it in the sidebar. Your layout is preserved."
-      }
-    },
-    "error": {
-      "dashboard_creation_failed": "The dashboard could not be created. Check the Home Assistant log and try again."
     }
   },
   "entity": {

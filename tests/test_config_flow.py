@@ -42,7 +42,6 @@ async def test_config_flow_single_step(hass):
     assert result["data"] == {
         "provider": "bkw",
         "tariff": "feed_in",
-        "create_dashboard": True,
     }
 
 
@@ -79,7 +78,7 @@ async def test_config_flow_starts_without_a_selected_tariff(hass):
     for key in ("featured", "divider", "other"):
         with pytest.raises(vol.Invalid):
             provider_selector(key)
-    assert result["data_schema"]({"provider": "bkw"})["create_dashboard"] is True
+    assert set(schema) == {CONF_PROVIDER}
     assert provider_selector.config["options"] == [
         "bkw",
         "ckw",
@@ -184,7 +183,6 @@ async def test_config_flow_tariff_options(
     assert result["data"] == {
         "provider": provider,
         "tariff": tariff,
-        "create_dashboard": True,
     }
 
 
@@ -205,70 +203,3 @@ async def test_multiple_tariffs_from_same_provider_are_allowed(hass):
 
     assert home["type"] == "create_entry"
     assert business["type"] == "create_entry"
-
-
-@pytest.mark.asyncio
-async def test_options_flow_restores_dashboard(hass):
-    """Expose a confirmed dashboard repair action in integration options."""
-
-    await hass.config_entries.flow.async_init(
-        DOMAIN,
-        context={"source": "user"},
-        data={"provider": "bkw"},
-    )
-    entry = hass.config_entries.async_entries(DOMAIN)[0]
-
-    result = await hass.config_entries.options.async_init(entry.entry_id)
-    assert result["type"] == "menu"
-    assert result["menu_options"] == ["dashboard"]
-
-    result = await hass.config_entries.options.async_configure(
-        result["flow_id"],
-        {"next_step_id": "dashboard"},
-    )
-    assert result["type"] == "form"
-    assert result["step_id"] == "dashboard"
-
-    with patch(
-        "custom_components.swiss_dynamic_tariffs.config_flow."
-        "async_ensure_user_dashboard",
-        new=AsyncMock(),
-    ) as restore_dashboard:
-        result = await hass.config_entries.options.async_configure(
-            result["flow_id"],
-            {},
-        )
-
-    assert result["type"] == "create_entry"
-    assert result["data"] == {}
-    restore_dashboard.assert_awaited_once_with(hass, force=True)
-
-
-@pytest.mark.asyncio
-async def test_options_flow_reports_dashboard_restore_failure(hass):
-    """Keep the restore form open with an actionable error on failure."""
-
-    await hass.config_entries.flow.async_init(
-        DOMAIN,
-        context={"source": "user"},
-        data={"provider": "bkw"},
-    )
-    entry = hass.config_entries.async_entries(DOMAIN)[0]
-    result = await hass.config_entries.options.async_init(entry.entry_id)
-    result = await hass.config_entries.options.async_configure(
-        result["flow_id"],
-        {"next_step_id": "dashboard"},
-    )
-
-    with patch(
-        "custom_components.swiss_dynamic_tariffs.config_flow."
-        "async_ensure_user_dashboard",
-        new=AsyncMock(side_effect=RuntimeError("unavailable")),
-    ):
-        result = await hass.config_entries.options.async_configure(
-            result["flow_id"],
-            {},
-        )
-
-    assert result["type"] == "form"
-    assert result["errors"] == {"base": "dashboard_creation_failed"}

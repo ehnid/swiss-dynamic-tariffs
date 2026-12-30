@@ -21,18 +21,11 @@ CURRENCY_PER_KWH = "CHF/kWh"
 FRONTEND_URL: Final = f"/{DOMAIN}/swiss-dynamic-tariffs.js"
 PANEL_COMPONENT_NAME: Final = f"swiss-dynamic-tariffs-panel-{VERSION.replace('.', '-')}"
 DASHBOARD_CARD_TYPE: Final = "custom:swiss-dynamic-tariffs-panel"
-DASHBOARD_URL_PATH: Final = "swiss-dynamic-tariffs"
-DASHBOARD_STRATEGY_TYPE: Final = "custom:swiss-dynamic-tariffs"
-DASHBOARD_STORAGE_KEY: Final = f"{DOMAIN}.dashboard"
-DASHBOARD_STORAGE_VERSION: Final = 1
-DASHBOARD_LAYOUT_VERSION: Final = 2
 
 
 # Configuration keys
 
 CONF_PROVIDER: Final = "provider"
-CONF_CREATE_DASHBOARD: Final = "create_dashboard"
-CONF_DASHBOARD_READY: Final = "dashboard_ready"
 CONF_TARIFF: Final = "tariff"
 CONF_API_URL: Final = "api_url"
 CONF_API_KEY: Final = "api_key"
