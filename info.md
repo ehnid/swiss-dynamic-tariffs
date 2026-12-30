@@ -89,7 +89,7 @@ or consecutive prices are unchanged.
 
 ## Installation
 
-1. Install **Swiss Dynamic Tariffs** through HACS.
+1. Search for **Swiss Dynamic Tariffs** in HACS and download the integration.
 2. Restart Home Assistant.
 3. Open **Settings → Devices & services → Add integration**.
 4. Search for **Swiss Dynamic Tariffs** and select a tariff.

@@ -6,12 +6,12 @@
 
 [![GitHub release](https://img.shields.io/github/v/release/ehnid/swiss-dynamic-tariffs)](https://github.com/ehnid/swiss-dynamic-tariffs/releases)
 [![Tests](https://github.com/ehnid/swiss-dynamic-tariffs/actions/workflows/tests.yaml/badge.svg)](https://github.com/ehnid/swiss-dynamic-tariffs/actions/workflows/tests.yaml)
-[![HACS](https://img.shields.io/badge/HACS-Custom-orange.svg)](https://hacs.xyz)
+[![HACS Default](https://img.shields.io/badge/HACS-Default-41BDF5.svg)](#hacs)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 Swiss Dynamic Tariffs brings time-varying prices from supported Swiss energy
-providers into Home Assistant. It creates translated sensors and a
-user-managed, interactive tariff dashboard without requiring YAML or an
+providers into Home Assistant. It creates translated sensors and offers an
+optional interactive tariff dashboard without requiring YAML or an
 additional chart card.
 
 ## Motivation
@@ -89,16 +89,15 @@ shows all periods returned by the provider and does not invent missing prices.
 
 ### HACS
 
-[![Open your Home Assistant instance and add this repository to HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=ehnid&repository=swiss-dynamic-tariffs&category=integration)
-
-1. Add this repository to HACS as an integration.
-2. Install **Swiss Dynamic Tariffs**.
+1. Open HACS and search for **Swiss Dynamic Tariffs**.
+2. Select the integration and choose **Download**.
 3. Restart Home Assistant.
 4. Open **Settings → Devices & services → Add integration**.
 5. Search for **Swiss Dynamic Tariffs** and select a tariff.
 
-Tagged releases contain the `swiss_dynamic_tariffs.zip` package expected by
-HACS.
+If the integration does not appear in search yet, open it directly:
+
+[![Open Swiss Dynamic Tariffs in HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=ehnid&repository=swiss-dynamic-tariffs&category=integration)
 
 ### Manual installation
 
